@@ -1,0 +1,3535 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API",
+        "description": "API documentation",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost",
+            "description": "Local Development Server"
+        },
+        {
+            "url": "/api"
+        }
+    ],
+    "paths": {
+        "/api/admin/media/upload": {
+            "post": {
+                "tags": [
+                    "Admin Media"
+                ],
+                "summary": "Admin: Upload media file",
+                "description": "Uploads an image, audio, or video file to the server. Admin only.",
+                "operationId": "cdd648163f8c4d35ed8c511e6ce9c673",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "file"
+                                ],
+                                "properties": {
+                                    "file": {
+                                        "description": "Uploaded media file",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "File uploaded successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "url": {
+                                            "description": "Public URL to the uploaded file",
+                                            "type": "string"
+                                        },
+                                        "path": {
+                                            "description": "Internal storage path",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/media/delete": {
+            "delete": {
+                "tags": [
+                    "Admin Media"
+                ],
+                "summary": "Admin: Delete media file",
+                "description": "Removes a previously uploaded file. Admin only.",
+                "operationId": "2c1569e7cca177b1bbef4011a3d4ef7d",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "path"
+                                ],
+                                "properties": {
+                                    "path": {
+                                        "description": "Storage path of the file to delete",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "File removed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "File not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/recommendations": {
+            "get": {
+                "tags": [
+                    "Admin Recommendations"
+                ],
+                "summary": "Admin: List recommendations",
+                "description": "Returns paginated list of all recommendations. Admin only.",
+                "operationId": "bd8e6df0505872461c4bc8995e694fcb",
+                "responses": {
+                    "200": {
+                        "description": "List of recommendations",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Recommendation"
+                                            }
+                                        },
+                                        "pagination": {
+                                            "properties": {
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin Recommendations"
+                ],
+                "summary": "Admin: Create recommendation",
+                "operationId": "06a25f29fc3e26e9f63dd83c0db8cec9",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "text"
+                                ],
+                                "properties": {
+                                    "text": {
+                                        "type": "string"
+                                    },
+                                    "image": {
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Recommendation created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Recommendation"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/recommendations/{id}": {
+            "get": {
+                "tags": [
+                    "Admin Recommendations"
+                ],
+                "summary": "Admin: Get recommendation by ID",
+                "operationId": "a9053e077af03325d139d2a5c7295052",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Recommendation ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Recommendation found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Recommendation"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Admin Recommendations"
+                ],
+                "summary": "Admin: Update recommendation",
+                "operationId": "b19c4eaab012b266e6a82b299098acd2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "text": {
+                                        "type": "string"
+                                    },
+                                    "image": {
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Recommendation updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Recommendation"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Admin Recommendations"
+                ],
+                "summary": "Admin: Delete recommendation",
+                "operationId": "7f1b2720c1a501a745af7d99a9942bf1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Recommendation deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/statistics/trainer-chains": {
+            "get": {
+                "tags": [
+                    "Admin Statistics"
+                ],
+                "summary": "Get trainer chains statistics",
+                "operationId": "ed978f59f08c4b684ce5079c45d650a5",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Pagination limit",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 50,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Trainer chains statistics",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminTrainerChainStatisticsCollection"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/statistics/trainer-chains/export": {
+            "get": {
+                "tags": [
+                    "Admin Statistics"
+                ],
+                "summary": "Export trainer chains statistics",
+                "description": "Exports trainer chains statistics as CSV or Excel file depending on the 'format' query parameter.",
+                "operationId": "e15589a58cad3501a59d302222820541",
+                "parameters": [
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "description": "Export file format",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "csv",
+                                "excel"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "File download (CSV or Excel)",
+                        "content": {
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/trainer-chains": {
+            "get": {
+                "tags": [
+                    "Admin Trainer Chains"
+                ],
+                "summary": "Admin: List trainer chains",
+                "description": "Returns paginated list of trainer chains. Admin only.",
+                "operationId": "70f84ac3a5cc46159db5405acdee439a",
+                "parameters": [
+                    {
+                        "name": "grade",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Trainer chain list",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TrainerChain"
+                                            }
+                                        },
+                                        "pagination": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin Trainer Chains"
+                ],
+                "summary": "Admin: Create trainer chain",
+                "operationId": "58b720ce8639dc06e97acf471e9864ed",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TrainerChain"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Trainer chain created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TrainerChain"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/trainer-chains/{trainerChain}": {
+            "get": {
+                "tags": [
+                    "Admin Trainer Chains"
+                ],
+                "summary": "Admin: Get trainer chain details",
+                "operationId": "ee063251ef600d3f5eeefa3f0b26f5e9",
+                "parameters": [
+                    {
+                        "name": "trainerChain",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Trainer chain details",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TrainerChain"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Admin Trainer Chains"
+                ],
+                "summary": "Admin: Update trainer chain",
+                "operationId": "3ee7eb1f77ad42177ab19210f01f57c5",
+                "parameters": [
+                    {
+                        "name": "trainerChain",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TrainerChain"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Trainer chain updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TrainerChain"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Admin Trainer Chains"
+                ],
+                "summary": "Admin: Delete trainer chain",
+                "operationId": "ac350903e3ad49abb3e5bb95fd5dec42",
+                "responses": {
+                    "200": {
+                        "description": "Trainer chain deleted"
+                    },
+                    "422": {
+                        "description": "Cannot delete — has dependencies"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/trainers": {
+            "get": {
+                "tags": [
+                    "Admin Trainers"
+                ],
+                "summary": "Admin: List trainers",
+                "description": "Returns paginated list of trainers. Admin only.",
+                "operationId": "89539e400df26828efe9607c4862f715",
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "active",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Trainer list",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Trainer"
+                                            }
+                                        },
+                                        "pagination": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin Trainers"
+                ],
+                "summary": "Admin: Create trainer",
+                "operationId": "988a0bf2697551e071878a59d7116f4f",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Trainer"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Trainer created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Trainer"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/trainers/{trainer}": {
+            "get": {
+                "tags": [
+                    "Admin Trainers"
+                ],
+                "summary": "Admin: Get trainer",
+                "operationId": "f3bbccaf41b6a7c96ffec3507a1fb352",
+                "parameters": [
+                    {
+                        "name": "trainer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Trainer details",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Trainer"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Admin Trainers"
+                ],
+                "summary": "Admin: Update trainer",
+                "operationId": "4e94ca20eb51dac65179aa3d5360b411",
+                "parameters": [
+                    {
+                        "name": "trainer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Trainer"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Trainer"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Admin Trainers"
+                ],
+                "summary": "Admin: Delete trainer",
+                "operationId": "c91a0071ccee428d72c13277b6a25304",
+                "responses": {
+                    "200": {
+                        "description": "Deleted"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/trainers/{trainer}/toggle": {
+            "post": {
+                "tags": [
+                    "Admin Trainers"
+                ],
+                "summary": "Admin: Toggle trainer active status",
+                "operationId": "cb8a294c5c468677af5b7bc77e663604",
+                "responses": {
+                    "200": {
+                        "description": "Status toggled"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/trainers/{trainer}/stats": {
+            "get": {
+                "tags": [
+                    "Admin Trainers"
+                ],
+                "summary": "Admin: Trainer usage statistics",
+                "operationId": "830308e8173c92db8892794abca17b7b",
+                "responses": {
+                    "200": {
+                        "description": "Trainer stats",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "user_stats": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/users": {
+            "get": {
+                "tags": [
+                    "Admin Users"
+                ],
+                "summary": "Admin: Get list of users",
+                "description": "Returns a paginated list of users with optional filters. Admin only.",
+                "operationId": "895101ef1a579f1e11fb7d2ffac04d5b",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by name or email",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "User status: active, inactive, blocked, all",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "in": "query",
+                        "description": "Filter by role: student/admin",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of users"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden - admin only"
+                    }
+                }
+            }
+        },
+        "/api/admin/users/{id}": {
+            "get": {
+                "tags": [
+                    "Admin Users"
+                ],
+                "summary": "Admin: Get user by ID",
+                "operationId": "c74a1da2a4d313e63e31a3015ac74e68",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User data"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Admin Users"
+                ],
+                "summary": "Admin: Update user",
+                "operationId": "5392ace65764be86867987c7a2d4a95a",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "enum": [
+                                            "admin",
+                                            "student"
+                                        ]
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    },
+                                    "is_blocked": {
+                                        "type": "boolean"
+                                    },
+                                    "blocked_reason": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "birthday": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "class": {
+                                        "type": "string"
+                                    },
+                                    "account_status": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User updated successfully"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Admin Users"
+                ],
+                "summary": "Admin: Delete user",
+                "operationId": "18d562aba09fb9b00f9e9fef1a6b6fc3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User deleted"
+                    },
+                    "403": {
+                        "description": "Cannot delete admin user"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
+        },
+        "/api/admin/users/{id}/block": {
+            "post": {
+                "tags": [
+                    "Admin Users"
+                ],
+                "summary": "Admin: Block or unblock user",
+                "operationId": "f3a07927dbbb7d48774dee835766d54e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "is_blocked": {
+                                        "type": "boolean"
+                                    },
+                                    "reason": {
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User updated"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/admin/users/{id}/activate": {
+            "post": {
+                "tags": [
+                    "Admin Users"
+                ],
+                "summary": "Admin: Activate or deactivate user",
+                "description": "Allows an administrator to activate or deactivate a user account.",
+                "operationId": "dbfee0f868384eeceb5df6c15913f304",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "User ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "is_active": {
+                                        "description": "Set true to activate, false to deactivate",
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User activation status updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "user": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    }
+                }
+            }
+        },
+        "/api/admin/users/bulk-block": {
+            "post": {
+                "tags": [
+                    "Admin Users"
+                ],
+                "summary": "Admin: Bulk block users",
+                "operationId": "ef33f0b3b7d5f53d8eb9bb36d62d63be",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "user_ids": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "reason": {
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Users blocked"
+                    }
+                }
+            }
+        },
+        "/api/register": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "User registration",
+                "operationId": "8a56853624e025573120a09a4c75d468",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation",
+                                    "grade_range_id"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "minLength": 8
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string"
+                                    },
+                                    "grade_range_id": {
+                                        "type": "integer"
+                                    },
+                                    "birthday": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "User registered successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "user": {
+                                            "$ref": "#/components/schemas/User"
+                                        },
+                                        "token": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        },
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "User login",
+                "operationId": "a3b306d14572d1f4bd6c064b3233e7b8",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login successful",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "user": {
+                                            "$ref": "#/components/schemas/User"
+                                        },
+                                        "token": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid credentials"
+                    },
+                    "403": {
+                        "description": "User blocked or inactive"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        },
+        "/api/user": {
+            "get": {
+                "tags": [
+                    "User General"
+                ],
+                "summary": "Get current user",
+                "operationId": "31234491f21a35d2de09d4fae7ee13c4",
+                "responses": {
+                    "200": {
+                        "description": "Current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                }
+            }
+        },
+        "/api/logout": {
+            "post": {
+                "tags": [
+                    "User General"
+                ],
+                "summary": "Logout",
+                "operationId": "fe8f3429cd6979b3b4517e186505f9f9",
+                "responses": {
+                    "200": {
+                        "description": "Logged out successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Logged out"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/user/profile": {
+            "put": {
+                "tags": [
+                    "User General"
+                ],
+                "summary": "Update user profile",
+                "operationId": "4a75ccb2b8a3aa3f7230a2a2dd1de04d",
+                "responses": {
+                    "200": {
+                        "description": "Profile updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "user": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        },
+        "/api/user/photo": {
+            "post": {
+                "tags": [
+                    "User General"
+                ],
+                "summary": "Upload user profile photo",
+                "operationId": "4249daf8484725b01a886479c20c739e",
+                "responses": {
+                    "200": {
+                        "description": "Photo updated successfully"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "500": {
+                        "description": "Storage error"
+                    }
+                }
+            }
+        },
+        "/api/password/email": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Send password reset email",
+                "description": "Sends a reset link to the user's email",
+                "operationId": "d985dd5f2cf019f86795696fe3fd0435",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Reset link sent"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/password/reset": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Reset password",
+                "description": "Resets the user's password using the reset token",
+                "operationId": "3d39b0cf15c974337cfd633ef81e4c17",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "token",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "token": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "minLength": 8
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password successfully reset"
+                    },
+                    "422": {
+                        "description": "Invalid token or validation error"
+                    }
+                }
+            }
+        },
+        "/api/trainers": {
+            "get": {
+                "tags": [
+                    "User Trainers"
+                ],
+                "summary": "Get list of trainers",
+                "description": "Returns a paginated list of available active trainers with filters.",
+                "operationId": "368e7a7f4e34c714d5448084cb4eb122",
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "description": "Filter trainers by category",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Filter trainers by mechanic type",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Pagination limit",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 200,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of trainers",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/UserTrainer"
+                                            }
+                                        },
+                                        "pagination": {
+                                            "properties": {
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            }
+        },
+        "/api/trainers/{trainer}": {
+            "get": {
+                "tags": [
+                    "User Trainers"
+                ],
+                "summary": "Get trainer details",
+                "description": "Returns full trainer details.",
+                "operationId": "52308a3463dcff854be603be09104189",
+                "parameters": [
+                    {
+                        "name": "trainer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Trainer details",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserTrainer"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Trainer not found or inactive"
+                    }
+                }
+            }
+        },
+        "/api/trainers/{trainer}/intro": {
+            "get": {
+                "tags": [
+                    "User Trainers"
+                ],
+                "summary": "Get trainer intro",
+                "description": "Returns introduction data for a trainer.",
+                "operationId": "54e1ae8bf8c6f8d511adede6cd3a7de8",
+                "parameters": [
+                    {
+                        "name": "trainer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Intro data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "image": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "video": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "audio": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "instructions": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Trainer unavailable"
+                    }
+                }
+            }
+        },
+        "/api/trainer-chains": {
+            "get": {
+                "tags": [
+                    "User Trainers"
+                ],
+                "summary": "Get list of trainer chains",
+                "description": "Returns a paginated list of trainer chains for the current user.",
+                "operationId": "f11891dc317a7a93f3d8ac52f96a1ee4",
+                "parameters": [
+                    {
+                        "name": "grade",
+                        "in": "query",
+                        "description": "Filter chains by grade range ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Pagination limit",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 200,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of trainer chains",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/UserTrainerChain"
+                                            }
+                                        },
+                                        "pagination": {
+                                            "properties": {
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/trainer-chains/{trainerChain}": {
+            "get": {
+                "tags": [
+                    "User Trainers"
+                ],
+                "summary": "Get trainer chain details",
+                "operationId": "f30a26d6021156d5b1ccb3c28298241b",
+                "parameters": [
+                    {
+                        "name": "trainerChain",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Chain details",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserTrainerChain"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/recommendation/{id}": {
+            "get": {
+                "tags": [
+                    "User Trainers"
+                ],
+                "summary": "Get recommendation by ID",
+                "operationId": "58140ab978fc294291d0c5453720300e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Recommendation details",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "text": {
+                                            "type": "string"
+                                        },
+                                        "image": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
+        },
+        "/api/trainer-chains/{trainerChain}/start-session": {
+            "post": {
+                "tags": [
+                    "User Sessions"
+                ],
+                "summary": "Start trainer chain session",
+                "description": "Starts a new session for a trainer chain for the current user.",
+                "operationId": "16d92ef9bd0128edd444f2cf500e7e8f",
+                "parameters": [
+                    {
+                        "name": "trainerChain",
+                        "in": "path",
+                        "description": "Trainer chain ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Session started successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Session started"
+                                        },
+                                        "session": {
+                                            "$ref": "#/components/schemas/TrainerChainSession"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Business logic error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/trainer-chains/{trainerChain}/sessions/{sessionToken}/start-item/{trainer}": {
+            "post": {
+                "tags": [
+                    "User Sessions"
+                ],
+                "summary": "Start trainer chain session item",
+                "description": "Starts a trainer inside an active chain session. Idempotent operation.",
+                "operationId": "6324ac3dd3b3d6636b2edbf07e1849b2",
+                "parameters": [
+                    {
+                        "name": "trainerChain",
+                        "in": "path",
+                        "description": "Trainer chain ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "sessionToken",
+                        "in": "path",
+                        "description": "Chain session token",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "trainer",
+                        "in": "path",
+                        "description": "Trainer ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Session item started or already active",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "item": {
+                                            "$ref": "#/components/schemas/TrainerChainSessionItem"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Business logic error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/trainer-chains/{trainerChain}/sessions/{sessionToken}/finish-item/{trainer}": {
+            "post": {
+                "tags": [
+                    "User Sessions"
+                ],
+                "summary": "Finish trainer chain session item",
+                "description": "Finishes the current trainer inside the chain session and saves results.",
+                "operationId": "bb16a2ef969e7e003aed753850b963df",
+                "parameters": [
+                    {
+                        "name": "trainerChain",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "sessionToken",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "trainer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "correct_answers",
+                                    "total_answers"
+                                ],
+                                "properties": {
+                                    "correct_answers": {
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "total_answers": {
+                                        "type": "integer",
+                                        "example": 5
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Session item finished",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Session item finished"
+                                        },
+                                        "item": {
+                                            "$ref": "#/components/schemas/TrainerChainSessionItem"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Business logic error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/trainer-chains/{trainerChain}/sessions/{sessionToken}/finish": {
+            "post": {
+                "tags": [
+                    "User Sessions"
+                ],
+                "summary": "Finish trainer chain session",
+                "description": "Finishes the entire trainer chain session and aggregates results.",
+                "operationId": "175a7ed0bca8d5363311c10249566ed4",
+                "parameters": [
+                    {
+                        "name": "trainerChain",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "sessionToken",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Chain session finished",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Chain session finished"
+                                        },
+                                        "session": {
+                                            "$ref": "#/components/schemas/TrainerChainSession"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Business logic error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/trainers/{trainer}/submit": {
+            "post": {
+                "tags": [
+                    "User Trainers"
+                ],
+                "summary": "Submit answers for trainer",
+                "description": "Проверяет ответы пользователя для тренажера. Поддерживает все механики.",
+                "operationId": "0d07257c95a0eb460511b39e43940b4c",
+                "parameters": [
+                    {
+                        "name": "trainer",
+                        "in": "path",
+                        "description": "ID тренажера",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Ответ пользователя. Структура зависит от механики тренажера.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "description": "Single choice payload",
+                                        "properties": {
+                                            "selected_option": {
+                                                "type": "string",
+                                                "example": "Лягушка"
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    {
+                                        "description": "Dropdown payload",
+                                        "properties": {
+                                            "answers": {
+                                                "type": "object",
+                                                "example": {
+                                                    "хитрая": "хитрая",
+                                                    "лесу": "лесу"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    {
+                                        "description": "Quiz payload",
+                                        "properties": {
+                                            "answers": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                },
+                                                "example": [
+                                                    "В Африке"
+                                                ]
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    {
+                                        "description": "Numeric payload",
+                                        "properties": {
+                                            "answer": {
+                                                "type": "number",
+                                                "example": 5
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    {
+                                        "description": "Picture-choice payload",
+                                        "properties": {
+                                            "selected_index": {
+                                                "type": "integer",
+                                                "example": 1
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Результат проверки ответа",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "properties": {
+                                                "is_correct": {
+                                                    "type": "boolean"
+                                                },
+                                                "correct_option": {
+                                                    "type": "string"
+                                                },
+                                                "feedback": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "correct_count": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "is_passed": {
+                                                    "type": "boolean"
+                                                },
+                                                "feedback": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "correct_count": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "is_passed": {
+                                                    "type": "boolean"
+                                                },
+                                                "details": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "question_index": {
+                                                                "type": "integer"
+                                                            },
+                                                            "correct": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "is_correct": {
+                                                    "type": "boolean"
+                                                },
+                                                "correct_answer": {
+                                                    "type": "number"
+                                                },
+                                                "feedback": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        {
+                                            "properties": {
+                                                "is_correct": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Ошибка механики"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/trainer-chains/{trainerChain}/active-session": {
+            "get": {
+                "tags": [
+                    "User Sessions"
+                ],
+                "summary": "Get active trainer chain session",
+                "description": "Returns active chain session and current exercise if exists",
+                "operationId": "b4bb7148df95b7cfe6db4801c5fc0eaf",
+                "parameters": [
+                    {
+                        "name": "trainerChain",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Active session state",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "session": {
+                                            "oneOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/TrainerChainSession"
+                                                }
+                                            ],
+                                            "nullable": true
+                                        },
+                                        "current_item": {
+                                            "oneOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/TrainerChainSessionItem"
+                                                }
+                                            ],
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/trainer-chains/{trainerChain}/results": {
+            "get": {
+                "tags": [
+                    "User Sessions"
+                ],
+                "summary": "Get trainer chain results",
+                "operationId": "ae6ee712ca8721a050b6bf84f049d39c",
+                "parameters": [
+                    {
+                        "name": "trainerChain",
+                        "in": "path",
+                        "description": "Trainer chain ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Finished chain results",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TrainerChainResult"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Results not found"
+                    }
+                }
+            }
+        },
+        "/api/user/trainers/statistics": {
+            "get": {
+                "tags": [
+                    "User Statistics"
+                ],
+                "summary": "Get user trainers statistics history",
+                "description": "Returns history of all completed trainers for current user",
+                "operationId": "de1b8147888e118771451f9a7d75a3e0",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Pagination limit",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User trainer statistics",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserTrainerStatisticsCollection"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AdminTrainerChainStatisticsCollection": {
+                "required": [
+                    "data",
+                    "pagination"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminTrainerChainStatisticsItem"
+                        }
+                    },
+                    "pagination": {
+                        "required": [
+                            "page",
+                            "per_page",
+                            "total",
+                            "last_page"
+                        ],
+                        "properties": {
+                            "page": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "per_page": {
+                                "type": "integer",
+                                "example": 10
+                            },
+                            "total": {
+                                "type": "integer",
+                                "example": 25
+                            },
+                            "last_page": {
+                                "type": "integer",
+                                "example": 3
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "AdminTrainerChainStatisticsItem": {
+                "required": [
+                    "chain_id",
+                    "finished_at",
+                    "student_name",
+                    "chain_name",
+                    "grade_range",
+                    "total_time",
+                    "trainers"
+                ],
+                "properties": {
+                    "chain_id": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "finished_at": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2025-11-01"
+                    },
+                    "student_name": {
+                        "description": "Student full name",
+                        "type": "string",
+                        "example": "Константинов В. В."
+                    },
+                    "chain_name": {
+                        "type": "string",
+                        "example": "Курс диагностики 1"
+                    },
+                    "grade_range": {
+                        "type": "string",
+                        "example": "1–4 классы"
+                    },
+                    "total_time": {
+                        "description": "Total time spent for the whole chain (seconds)",
+                        "type": "integer",
+                        "example": 285
+                    },
+                    "trainers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminTrainerStatisticsTrainer"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "AdminTrainerStatisticsTrainer": {
+                "required": [
+                    "trainer_id",
+                    "trainer_name",
+                    "trainer_type",
+                    "trainer_category",
+                    "total_correct",
+                    "total_questions",
+                    "time_spent"
+                ],
+                "properties": {
+                    "trainer_id": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "trainer_name": {
+                        "type": "string",
+                        "example": "Dropdown — Лиса"
+                    },
+                    "trainer_type": {
+                        "type": "string",
+                        "example": "dropdown"
+                    },
+                    "trainer_category": {
+                        "type": "string",
+                        "example": "logical_thinking"
+                    },
+                    "total_correct": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "total_questions": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "time_spent": {
+                        "type": "integer",
+                        "example": 42
+                    }
+                },
+                "type": "object"
+            },
+            "DropdownMechanicConfig": {
+                "description": "Configuration for Dropdown mechanic",
+                "required": [
+                    "raw_text",
+                    "parsed_blocks"
+                ],
+                "properties": {
+                    "raw_text": {
+                        "description": "Original text with bracket markup",
+                        "type": "string",
+                        "example": "Лиса — это [хитрая | глупая, медленная], живёт в [лесу | пустыне, тундре]."
+                    },
+                    "parsed_blocks": {
+                        "description": "Array of parsed dropdown blocks",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "text_before": {
+                                    "type": "string",
+                                    "nullable": true
+                                },
+                                "options": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "nullable": true
+                                },
+                                "correct": {
+                                    "type": "string",
+                                    "nullable": true
+                                },
+                                "text_after": {
+                                    "type": "string",
+                                    "nullable": true
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "NumericMechanicConfig": {
+                "description": "Configuration for Numeric mechanic",
+                "required": [
+                    "question_text",
+                    "expression",
+                    "correct_answer"
+                ],
+                "properties": {
+                    "question_text": {
+                        "type": "string",
+                        "example": "Впишите число, чтобы пример стал правильным"
+                    },
+                    "expression": {
+                        "type": "string",
+                        "example": "X + 2 = 5"
+                    },
+                    "missing_part": {
+                        "type": "string",
+                        "enum": [
+                            "left_operand",
+                            "right_operand",
+                            "result"
+                        ],
+                        "example": "left_operand"
+                    },
+                    "correct_answer": {
+                        "type": "number",
+                        "example": 3
+                    },
+                    "operation": {
+                        "type": "string",
+                        "example": "+"
+                    }
+                },
+                "type": "object"
+            },
+            "PictureChoiceMechanicConfig": {
+                "description": "Configuration for picture-choice mechanic",
+                "required": [
+                    "elements"
+                ],
+                "properties": {
+                    "grid_size": {
+                        "description": "Optional grid size (rows, columns)",
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "example": [
+                            10,
+                            10
+                        ],
+                        "nullable": true
+                    },
+                    "elements": {
+                        "description": "Clickable picture elements",
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "image",
+                                "is_correct"
+                            ],
+                            "properties": {
+                                "image": {
+                                    "type": "string",
+                                    "example": "/img/bug2.png"
+                                },
+                                "is_correct": {
+                                    "type": "boolean",
+                                    "example": true
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "QuizMechanicConfig": {
+                "description": "Configuration for Quiz mechanic (1 question)",
+                "required": [
+                    "raw_text",
+                    "parsed_blocks"
+                ],
+                "properties": {
+                    "raw_text": {
+                        "description": "Raw text with markup [correct | wrong1, wrong2]",
+                        "type": "string",
+                        "example": "Где живут жирафы? [В Африке | В Арктике, В Европе, В Австралии]"
+                    },
+                    "parsed_blocks": {
+                        "description": "Parsed quiz data",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "text_before": {
+                                    "type": "string",
+                                    "nullable": true
+                                },
+                                "options": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "example": [
+                                        "В Африке",
+                                        "В Арктике",
+                                        "В Европе",
+                                        "В Австралии"
+                                    ]
+                                },
+                                "correct": {
+                                    "type": "string",
+                                    "example": "В Африке"
+                                },
+                                "text_after": {
+                                    "type": "string",
+                                    "nullable": true
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Recommendation": {
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "SingleChoiceMechanicConfig": {
+                "description": "Configuration for single-choice mechanic",
+                "required": [
+                    "options",
+                    "feedback"
+                ],
+                "properties": {
+                    "options": {
+                        "description": "List of possible answers",
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "label",
+                                "image",
+                                "is_correct"
+                            ],
+                            "properties": {
+                                "label": {
+                                    "type": "string"
+                                },
+                                "image": {
+                                    "type": "string"
+                                },
+                                "is_correct": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "feedback": {
+                        "required": [
+                            "correct",
+                            "incorrect"
+                        ],
+                        "properties": {
+                            "correct": {
+                                "type": "string"
+                            },
+                            "incorrect": {
+                                "type": "string"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "TrainerChainResultItem": {
+                "description": "Trainer result inside chain",
+                "required": [
+                    "trainer_id",
+                    "trainer_name",
+                    "trainer_type",
+                    "trainer_category",
+                    "correct_answers",
+                    "total_answers",
+                    "time_spent"
+                ],
+                "properties": {
+                    "trainer_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "trainer_name": {
+                        "type": "string",
+                        "example": "Скорость чтения"
+                    },
+                    "trainer_type": {
+                        "type": "string",
+                        "example": "single_choice"
+                    },
+                    "trainer_category": {
+                        "type": "string",
+                        "example": "reading"
+                    },
+                    "trainer_icon": {
+                        "type": "string",
+                        "example": "book",
+                        "nullable": true
+                    },
+                    "correct_answers": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "total_answers": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "time_spent": {
+                        "description": "Time spent on trainer (seconds)",
+                        "type": "integer",
+                        "example": 35
+                    }
+                },
+                "type": "object"
+            },
+            "TrainerChainResult": {
+                "description": "Finished trainer chain result",
+                "required": [
+                    "chain",
+                    "trainers"
+                ],
+                "properties": {
+                    "chain": {
+                        "required": [
+                            "finished_at",
+                            "total_time",
+                            "total_correct",
+                            "total_questions"
+                        ],
+                        "properties": {
+                            "finished_at": {
+                                "description": "Chain finish datetime",
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "total_time": {
+                                "description": "Total time spent (seconds)",
+                                "type": "integer",
+                                "example": 87
+                            },
+                            "total_correct": {
+                                "description": "Total correct answers",
+                                "type": "integer",
+                                "example": 4
+                            },
+                            "total_questions": {
+                                "description": "Total questions count",
+                                "type": "integer",
+                                "example": 10
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "trainers": {
+                        "description": "Results for each trainer in chain",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TrainerChainResultItem"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "TrainerChain": {
+                "description": "Trainer chain schema (admin)",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "trainers": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "recommendation_ids": {
+                        "description": "Recommendations grouped by attempt number.\n\nExactly 3 blocks must be provided:\n- \"1\" — recommendations for the first completion\n- \"2\" — recommendations for the second completion\n- \"3\" — recommendations for the third completion\n\nExample:\n{\n  \"1\": [1, 2, 3, 9],\n  \"2\": [4, 5, 10],\n  \"3\": [6, 7]\n}",
+                        "required": [
+                            "1",
+                            "2",
+                            "3"
+                        ],
+                        "properties": {
+                            "1": {
+                                "description": "Recommendations for first completion",
+                                "type": "array",
+                                "items": {
+                                    "type": "integer"
+                                }
+                            },
+                            "2": {
+                                "description": "Recommendations for second completion",
+                                "type": "array",
+                                "items": {
+                                    "type": "integer"
+                                }
+                            },
+                            "3": {
+                                "description": "Recommendations for third completion",
+                                "type": "array",
+                                "items": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "grade_range": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "TrainerChainSessionItem": {
+                "description": "Trainer chain session item",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "chain_session_id": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "trainer_id": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "started_at": {
+                        "type": "string",
+                        "example": "2025-12-14 14:14:00"
+                    },
+                    "finished_at": {
+                        "type": "string",
+                        "example": "2025-12-14 14:16:30",
+                        "nullable": true
+                    },
+                    "correct_answers": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "total_answers": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "time_spent": {
+                        "type": "integer",
+                        "example": 150
+                    },
+                    "is_completed": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "TrainerChainSession": {
+                "description": "Trainer chain session",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "user_id": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "trainer_chain_id": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "session_token": {
+                        "type": "string",
+                        "example": "52a99624-a06e-4f86-8b88-708c45a3fe9c"
+                    },
+                    "started_at": {
+                        "type": "string",
+                        "example": "2025-12-14 14:13:57"
+                    },
+                    "finished_at": {
+                        "type": "string",
+                        "example": "2025-12-14 14:23:57",
+                        "nullable": true
+                    },
+                    "total_correct": {
+                        "type": "integer",
+                        "example": 7
+                    },
+                    "total_questions": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "total_time": {
+                        "type": "integer",
+                        "example": 180
+                    },
+                    "status": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "TrainerDetailInChain": {
+                "description": "Detailed representation of a trainer inside a chain",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "is_completed": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "Trainer": {
+                "description": "Trainer model schema",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "video": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "audio": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "instructions": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "mechanic_config": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/SingleChoiceMechanicConfig"
+                            },
+                            {
+                                "$ref": "#/components/schemas/DropdownMechanicConfig"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NumericMechanicConfig"
+                            },
+                            {
+                                "$ref": "#/components/schemas/PictureChoiceMechanicConfig"
+                            },
+                            {
+                                "$ref": "#/components/schemas/QuizMechanicConfig"
+                            }
+                        ]
+                    },
+                    "timer": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "User": {
+                "title": "User",
+                "description": "User profile data",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Иван Иванов"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "ivan@example.com"
+                    },
+                    "role": {
+                        "type": "string",
+                        "example": "student"
+                    },
+                    "birthday": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "grade_range": {
+                        "description": "Grade range",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "label": {
+                                "type": "string",
+                                "example": "1–4 класс"
+                            }
+                        },
+                        "type": "object",
+                        "nullable": true
+                    },
+                    "photo": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "UserTrainer": {
+                "description": "User-facing trainer schema with completion flag",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "video": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "audio": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "instructions": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "mechanic_config": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/SingleChoiceMechanicConfig"
+                            },
+                            {
+                                "$ref": "#/components/schemas/DropdownMechanicConfig"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NumericMechanicConfig"
+                            },
+                            {
+                                "$ref": "#/components/schemas/PictureChoiceMechanicConfig"
+                            },
+                            {
+                                "$ref": "#/components/schemas/QuizMechanicConfig"
+                            }
+                        ]
+                    },
+                    "timer": {
+                        "type": "boolean"
+                    },
+                    "is_completed": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "UserTrainerChain": {
+                "description": "User-facing trainer chain schema",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "trainers": {
+                        "description": "List of trainer IDs included in the chain",
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "trainers_detail": {
+                        "description": "Detailed trainer information with completion status",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TrainerDetailInChain"
+                        }
+                    },
+                    "recommendation_ids": {
+                        "description": "List of recommendation IDs for the current user attempt.\n\nInternally, recommendations are stored in 3 blocks grouped by attempt number:\n- block \"1\" — first completion\n- block \"2\" — second completion\n- block \"3\" — third completion\n\nExample internal structure:\n{\n  \"1\": [1, 2, 3, 9],\n  \"2\": [4, 5, 10],\n  \"3\": [6, 7]\n}\n\nAPI returns **only one block** corresponding to the current completed_count.",
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "nullable": true
+                    },
+                    "completed_count": {
+                        "description": "How many times the user has completed this trainer chain.\n\nValue meaning:\n- 0 → not completed yet (block \"1\" is returned)\n- 1 → completed once (block \"2\" is returned)\n- 2 → completed twice (block \"3\" is returned)\n- 3 → completed three times (cycle may repeat, but UI should block further attempts)",
+                        "type": "integer"
+                    },
+                    "grade_range": {
+                        "description": "Grade range label (e.g. 1–4 class)",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "is_active": {
+                        "description": "Whether the chain is currently active",
+                        "type": "boolean",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "UserTrainerStatisticsCollection": {
+                "description": "Paginated user trainer statistics",
+                "required": [
+                    "data",
+                    "pagination"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UserTrainerStatisticsItem"
+                        }
+                    },
+                    "pagination": {
+                        "required": [
+                            "page",
+                            "per_page",
+                            "total",
+                            "last_page"
+                        ],
+                        "properties": {
+                            "page": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "per_page": {
+                                "type": "integer",
+                                "example": 20
+                            },
+                            "total": {
+                                "type": "integer",
+                                "example": 57
+                            },
+                            "last_page": {
+                                "type": "integer",
+                                "example": 3
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "UserTrainerStatisticsItem": {
+                "description": "Completed trainer statistics item for user",
+                "required": [
+                    "id",
+                    "name",
+                    "type",
+                    "category",
+                    "finished_at",
+                    "time_spent",
+                    "total_correct",
+                    "total_questions"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Скорость чтения"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Тренировка на развитие скорости чтения",
+                        "nullable": true
+                    },
+                    "type": {
+                        "type": "string",
+                        "example": "single_choice"
+                    },
+                    "category": {
+                        "type": "string",
+                        "example": "diagnostic"
+                    },
+                    "finished_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-11-01 12:34:56"
+                    },
+                    "time_spent": {
+                        "description": "Time spent in seconds",
+                        "type": "integer",
+                        "example": 199
+                    },
+                    "total_correct": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "total_questions": {
+                        "type": "integer",
+                        "example": 3
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Authentication",
+            "description": "Auth endpoints for users"
+        },
+        {
+            "name": "User General",
+            "description": "Common methods for the user"
+        },
+        {
+            "name": "User Trainers",
+            "description": "Trainers list for the user"
+        },
+        {
+            "name": "User Sessions",
+            "description": "User Sessions"
+        },
+        {
+            "name": "User Statistics",
+            "description": "User statistics"
+        },
+        {
+            "name": "Admin Users",
+            "description": "Admin user management"
+        },
+        {
+            "name": "Admin Trainers",
+            "description": "Admin trainer management"
+        },
+        {
+            "name": "Admin Trainer Chains",
+            "description": "Admin trainer chains"
+        },
+        {
+            "name": "Admin Statistics",
+            "description": "Admin statistics"
+        },
+        {
+            "name": "Admin Recommendations",
+            "description": "Admin recommendations"
+        },
+        {
+            "name": "Admin Media",
+            "description": "File uploads and media management"
+        }
+    ]
+}

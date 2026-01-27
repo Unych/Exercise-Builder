@@ -1,0 +1,87 @@
+services:
+  # Nginx для обслуживания бэкенда
+  nginx:
+    image: nginx:stable-alpine
+    container_name: nginx
+    ports:
+      - "8091:80"
+    volumes:
+      - ./backend:/var/www/html
+      - storage-data:/var/www/html/storage/app/public
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+  # Контейнер с Laravel
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend-laravel-rest-api
+    volumes:
+      - ./backend:/var/www/html
+      - ./backend/php.ini:/usr/local/etc/php/conf.d/php-upload.ini
+      - storage-data:/var/www/html/storage/app/public
+    networks:
+      - app-network
+    depends_on:
+      - db
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST:
+      DB_PORT:
+      DB_DATABASE:
+      DB_USERNAME:
+      DB_PASSWORD:
+
+  # Контейнер с Vue
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend-vue
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - app-network
+    ports:
+      - "9010:9010"
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://localhost:8091
+  
+  # База данных (MySQL)
+  db:
+    image: mysql:8
+    container_name: db-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD:
+      MYSQL_DATABASE:
+      MYSQL_USER:
+      MYSQL_PASSWORD:
+    volumes:
+      - db-data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - app-network
+  
+  # Контейнер с Adminer
+  adminer:
+    image: adminer
+    ports:
+      - "8093:8080"
+    networks:
+      - app-network
+    restart: always
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  db-data:
+  storage-data:
