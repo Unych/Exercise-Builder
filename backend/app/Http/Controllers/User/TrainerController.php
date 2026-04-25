@@ -267,19 +267,10 @@ class TrainerController extends Controller
                 $request->limit()
             );
 
-            \Log::debug('User chains controller: paginator', [
-                'total' => $items->total(),
-                'ids'   => $items->getCollection()->pluck('id')->all(),
-            ]);
-
             $userDataMap = $this->chainService->resolveUserDataForCollection(
                 $items->getCollection(),
                 auth()->id()
             );
-
-            \Log::debug('User chains controller: userDataMap', [
-                'map' => $userDataMap,
-            ]);
 
             return response()->json(
                 (new TrainerChainCollection($items))

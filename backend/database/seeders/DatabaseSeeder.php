@@ -2,11 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-
 
 class DatabaseSeeder extends Seeder
 {
@@ -18,10 +14,10 @@ class DatabaseSeeder extends Seeder
         $this->call([
             GradeRangesSeeder::class,
             UsersTableSeeder::class,
+            DemoUsersSeeder::class,
             TrainerSeeder::class,
             RecommendationSeeder::class,
             TrainerChainSeeder::class,
         ]);
-        User::factory(20)->create();
     }
 }

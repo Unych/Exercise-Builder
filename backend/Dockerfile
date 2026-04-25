@@ -10,7 +10,8 @@ RUN apt-get update && apt-get install -y \
     zip \
     unzip \
     git \
-    curl
+    curl \
+    && rm -rf /var/lib/apt/lists/*
 
 # Устанавливаем необходимые расширения PHP
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg

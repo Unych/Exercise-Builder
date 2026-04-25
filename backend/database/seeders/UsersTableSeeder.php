@@ -13,24 +13,28 @@ class UsersTableSeeder extends Seeder
     {
         $grade = GradeRange::first();
 
-        User::create([
-            'name'           => 'Admin',
-            'email'          => '',
-            'password'       => Hash::make(''),
-            'role'           => User::ROLE_ADMIN,
-            'is_active'      => true,
-            'is_blocked'     => false,
-            'grade_range_id' => $grade?->id,
-        ]);
+        User::firstOrCreate(
+            ['email' => ''],
+            [
+                'name'           => 'Admin',
+                'password'       => Hash::make(''),
+                'role'           => User::ROLE_ADMIN,
+                'is_active'      => true,
+                'is_blocked'     => false,
+                'grade_range_id' => $grade?->id,
+            ]
+        );
 
-        User::create([
-            'name'           => 'Student',
-            'email'          => '',
-            'password'       => Hash::make(''),
-            'role'           => User::ROLE_STUDENT,
-            'is_active'      => true,
-            'is_blocked'     => false,
-            'grade_range_id' => $grade?->id,
-        ]);
+        User::firstOrCreate(
+            ['email' => ''],
+            [
+                'name'           => 'Student',
+                'password'       => Hash::make(''),
+                'role'           => User::ROLE_STUDENT,
+                'is_active'      => true,
+                'is_blocked'     => false,
+                'grade_range_id' => $grade?->id,
+            ]
+        );
     }
 }

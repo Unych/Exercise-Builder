@@ -8,7 +8,7 @@ use App\Http\Requests\Admin\UpdateTrainerRequest;
 use App\Http\Requests\Admin\TrainerListRequest;
 use App\Http\Resources\Admin\TrainerResource;
 use App\Models\Trainer;
-use App\Models\TrainerSession;
+use App\Models\TrainerChainSessionItem;
 use App\Services\Admin\TrainerService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -170,14 +170,16 @@ class AdminTrainerController extends Controller
     public function destroy(Trainer $trainer)
     {
         try {
-            if ($trainer->sessions()->count() > 0) {
+            $hasSessionItems = TrainerChainSessionItem::where('trainer_id', $trainer->id)->exists();
+
+            if ($hasSessionItems) {
                 return response()->json([
                     'message' => 'Невозможно удалить — есть связанные сессии'
                 ], 422);
             }
 
-            if ($trainer->image && Storage::exists($trainer->image)) {
-                Storage::delete($trainer->image);
+            if ($trainer->image && Storage::disk('public')->exists($trainer->image)) {
+                Storage::disk('public')->delete($trainer->image);
             }
 
             $this->service->delete($trainer);
@@ -218,24 +220,6 @@ class AdminTrainerController extends Controller
 
     }
 
-    public function endSession(Trainer $trainer, $sessionToken)
-    {
-        // Найти сессию по токену и ID тренажера
-        $session = TrainerSession::where('trainer_id', $trainer->id)
-            ->where('session_token', $sessionToken)
-            ->first();
-
-        if (!$session) {
-            return response()->json(['message' => 'Сессия не найдена'], 404);
-        }
-
-        $session->end_time = now();
-        $session->save();
-
-        return response()->json(['message' => 'Сессия успешно завершена']);
-
-    }
-
     #[OA\Get(
         path: "/api/admin/trainers/{trainer}/stats",
         summary: "Admin: Trainer usage statistics",
@@ -253,29 +237,41 @@ class AdminTrainerController extends Controller
     )]
     public function getStats(Trainer $trainer)
     {
-        // Получаем список пользователей, которые использовали тренажер
-        $userStats = $trainer->sessions()
-            ->with('user')
-            ->select('user_id')
-            ->selectRaw('COUNT(*) as sessions_count')
-            ->selectRaw('MAX(points_earned) as best_score')
-            ->selectRaw('AVG(points_earned) as average_score')
-            ->selectRaw('MAX(completed_at) as last_session_date')
-            ->groupBy('user_id')
-            ->get()
-            ->map(function ($session) {
-                return [
-                    'user_id' => $session->user_id,
-                    'user_name' => $session->user ? $session->user->name : 'Неизвестный пользователь',
-                    'sessions_count' => $session->sessions_count,
-                    'best_score' => round($session->best_score),
-                    'average_score' => round($session->average_score, 1),
-                    'last_session_date' => $session->last_session_date
-                ];
-            });
+        try {
+            $userStats = TrainerChainSessionItem::query()
+                ->where('trainer_chain_session_items.trainer_id', $trainer->id)
+                ->where('trainer_chain_session_items.is_completed', true)
+                ->join('trainer_chain_sessions', 'trainer_chain_session_items.chain_session_id', '=', 'trainer_chain_sessions.id')
+                ->join('users', 'trainer_chain_sessions.user_id', '=', 'users.id')
+                ->groupBy('trainer_chain_sessions.user_id', 'users.name')
+                ->selectRaw('trainer_chain_sessions.user_id as user_id')
+                ->selectRaw('users.name as user_name')
+                ->selectRaw('COUNT(trainer_chain_session_items.id) as sessions_count')
+                ->selectRaw('MAX(trainer_chain_session_items.correct_answers) as best_score')
+                ->selectRaw('AVG(CASE WHEN trainer_chain_session_items.total_answers > 0
+                                       THEN trainer_chain_session_items.correct_answers / trainer_chain_session_items.total_answers
+                                       ELSE 0 END) as average_score')
+                ->selectRaw('MAX(trainer_chain_session_items.finished_at) as last_session_date')
+                ->get()
+                ->map(fn ($row) => [
+                    'user_id'           => (int) $row->user_id,
+                    'user_name'         => $row->user_name ?? 'Неизвестный пользователь',
+                    'sessions_count'    => (int) $row->sessions_count,
+                    'best_score'        => (int) $row->best_score,
+                    'average_score'     => round((float) $row->average_score, 2),
+                    'last_session_date' => $row->last_session_date,
+                ]);
 
-        return response()->json([
-            'user_stats' => $userStats
-        ]);
+            return response()->json(['user_stats' => $userStats]);
+
+        } catch (\Throwable $e) {
+            Log::channel('handler_error')->error('Trainer stats error', [
+                'trainer_id' => $trainer->id,
+                'error'      => $e->getMessage(),
+                'trace'      => $e->getTraceAsString(),
+            ]);
+
+            return response()->json(['message' => 'Internal server error'], 500);
+        }
     }
 }

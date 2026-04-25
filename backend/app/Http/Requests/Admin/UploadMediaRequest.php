@@ -17,8 +17,8 @@ class UploadMediaRequest extends FormRequest
             'file' => [
                 'required',
                 'file',
-                'max:102400', // 100MB
-                'mimes:jpg,jpeg,png,gif,svg,mp4,mp3,wav'
+                'max:102400',
+                'mimes:jpg,jpeg,png,gif,webp,mp4,webm,mp3,wav,ogg',
             ]
         ];
     }
@@ -28,7 +28,7 @@ class UploadMediaRequest extends FormRequest
         return [
             'file.required' => 'File is required.',
             'file.file'     => 'Invalid file upload.',
-            'file.max'      => 'Max file size is 10MB.',
+            'file.max'      => 'Max file size is 100MB.',
             'file.mimes'    => 'Unsupported file format.'
         ];
     }

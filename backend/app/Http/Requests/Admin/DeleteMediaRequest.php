@@ -14,14 +14,15 @@ class DeleteMediaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'path' => ['required', 'string']
+            'path' => ['required', 'string', 'regex:/^media\/[A-Za-z0-9_\-\/.]+$/'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'path.required' => 'File path is required.'
+            'path.required' => 'File path is required.',
+            'path.regex'    => 'Path must be inside the media/ directory and contain only safe characters.',
         ];
     }
 }

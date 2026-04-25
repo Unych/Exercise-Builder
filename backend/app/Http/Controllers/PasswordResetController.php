@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -36,21 +37,24 @@ class PasswordResetController extends Controller
     public function sendResetLink(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        // Генерация и отправка токена для сброса пароля
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        $status = Password::sendResetLink($request->only('email'));
 
-        return $status === Password::RESET_LINK_SENT
-            ? response()->json(['message' => 'Ссылка для сброса пароля отправлена на ваш email'])
-            : response()->json(['errors' => ['email' => ['Не удалось отправить ссылку для сброса пароля']]], 422);
+        Log::info('auth.password.reset_link_requested', [
+            'email'  => $request->input('email'),
+            'ip'     => $request->ip(),
+            'status' => $status,
+        ]);
+
+        return response()->json([
+            'message' => 'Если такой email зарегистрирован, мы отправили на него ссылку для сброса пароля.',
+        ]);
     }
 
     #[OA\Post(
@@ -85,7 +89,6 @@ class PasswordResetController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        // Сброс пароля пользователя
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user, string $password) {
@@ -94,12 +97,27 @@ class PasswordResetController extends Controller
                     'remember_token' => Str::random(60),
                 ])->save();
 
+                $user->tokens()->delete();
+
                 event(new PasswordReset($user));
             }
         );
 
-        return $status === Password::PASSWORD_RESET
-            ? response()->json(['message' => 'Пароль успешно сброшен'])
-            : response()->json(['errors' => ['email' => ['Не удалось сбросить пароль']]], 422);
+        if ($status === Password::PASSWORD_RESET) {
+            Log::info('auth.password.reset_success', [
+                'email' => $request->input('email'),
+                'ip'    => $request->ip(),
+            ]);
+
+            return response()->json(['message' => 'Пароль успешно сброшен']);
+        }
+
+        Log::warning('auth.password.reset_failed', [
+            'email'  => $request->input('email'),
+            'ip'     => $request->ip(),
+            'status' => $status,
+        ]);
+
+        return response()->json(['errors' => ['email' => ['Не удалось сбросить пароль']]], 422);
     }
 }

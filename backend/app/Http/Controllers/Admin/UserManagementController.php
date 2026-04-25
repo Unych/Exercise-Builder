@@ -6,18 +6,58 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use OpenApi\Attributes as OA;
 use Illuminate\Validation\Rule;
 
 class UserManagementController extends Controller
 {
-    /**
-     * Получение списка всех пользователей
-     */
+    #[OA\Get(
+        path: "/api/admin/users",
+        summary: "Admin: Get list of users",
+        description: "Returns a paginated list of users with optional filters. Admin only.",
+        tags: ["Admin Users"]
+    )]
+    #[OA\Security(['bearerAuth' => []])]
+    #[OA\Parameter(
+        name: "page",
+        in: "query",
+        required: false,
+        schema: new OA\Schema(type: "integer", minimum: 1)
+    )]
+    #[OA\Parameter(
+        name: "perPage",
+        in: "query",
+        required: false,
+        schema: new OA\Schema(type: "integer", minimum: 1, maximum: 100)
+    )]
+    #[OA\Parameter(
+        name: "search",
+        in: "query",
+        required: false,
+        description: "Search by name or email",
+        schema: new OA\Schema(type: "string")
+    )]
+    #[OA\Parameter(
+        name: "status",
+        in: "query",
+        required: false,
+        description: "active | inactive | blocked | all",
+        schema: new OA\Schema(type: "string", enum: ["active", "inactive", "blocked", "all"])
+    )]
+    #[OA\Parameter(
+        name: "role",
+        in: "query",
+        required: false,
+        description: "admin | student | all",
+        schema: new OA\Schema(type: "string", enum: ["admin", "student", "all"])
+    )]
+    #[OA\Response(response: 200, description: "Paginated list of users")]
+    #[OA\Response(response: 401, description: "Unauthorized")]
+    #[OA\Response(response: 403, description: "Forbidden — admin only")]
     public function index(Request $request)
     {
-        // Основные параметры пагинации и фильтрации
         $page = $request->input('page', 1);
         $perPage = $request->input('perPage', 10);
         $search = $request->input('search', '');
@@ -26,7 +66,6 @@ class UserManagementController extends Controller
 
         $query = User::query();
 
-        // Поиск по имени или email
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
@@ -34,7 +73,6 @@ class UserManagementController extends Controller
             });
         }
 
-        // Фильтрация по статусу
         if ($status !== 'all') {
             if ($status === 'active') {
                 $query->where('is_active', true)
@@ -46,12 +84,9 @@ class UserManagementController extends Controller
             }
         }
 
-        // Фильтрация по роли
         if ($role !== 'all') {
             $query->where('role', $role);
         }
-
-        // Сортировка по дате регистрации (по убыванию - сначала новые)
 
         $query->orderBy('role', 'asc');
         $query->orderBy('id', 'asc');
@@ -102,15 +137,14 @@ class UserManagementController extends Controller
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: "name", type: "string"),
-                new OA\Property(property: "email", type: "string"),
+                new OA\Property(property: "email", type: "string", format: "email"),
                 new OA\Property(property: "role", type: "string", enum: ["admin", "student"]),
                 new OA\Property(property: "is_active", type: "boolean"),
                 new OA\Property(property: "is_blocked", type: "boolean"),
-                new OA\Property(property: "blocked_reason", type: "string", nullable: true),
-                new OA\Property(property: "password", type: "string", nullable: true),
-                new OA\Property(property: "birthday", type: "string", format: "date"),
-                new OA\Property(property: "class", type: "string"),
-                new OA\Property(property: "account_status", type: "string"),
+                new OA\Property(property: "block_reason", type: "string", nullable: true),
+                new OA\Property(property: "password", type: "string", nullable: true, minLength: 8),
+                new OA\Property(property: "birthday", type: "string", format: "date", nullable: true),
+                new OA\Property(property: "grade_range_id", type: "integer", nullable: true),
             ]
         )
     )]
@@ -119,16 +153,15 @@ class UserManagementController extends Controller
     public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $id,
-            'role' => 'required|in:admin,student',
-            'is_active' => 'boolean',
-            'is_blocked' => 'boolean',
-            'blocked_reason' => 'nullable|string',
-            'password' => 'nullable|string|min:8',
-            'birthday' => 'nullable|date',
-            'class' => 'required|string',
-            'account_status' => 'required|string',
+            'name'           => 'required|string|max:255',
+            'email'          => 'required|string|email|max:255|unique:users,email,' . $id,
+            'role'           => 'required|in:admin,student',
+            'is_active'      => 'nullable|boolean',
+            'is_blocked'     => 'nullable|boolean',
+            'block_reason'   => 'nullable|string|max:500',
+            'password'       => 'nullable|string|min:8',
+            'birthday'       => 'nullable|date',
+            'grade_range_id' => 'nullable|exists:grade_ranges,id',
         ]);
 
         if ($validator->fails()) {
@@ -137,18 +170,43 @@ class UserManagementController extends Controller
 
         $user = User::findOrFail($id);
 
-        $user->name = $request->name;
-        $user->email = $request->email;
-        $user->role = $request->role;
-        $user->is_active = $request->is_active;
-        $user->is_blocked = $request->is_blocked;
-        $user->blocked_reason = $request->blocked_reason;
-        $user->birthday = $request->birthday;
-        $user->class = $request->class;
-        $user->account_status = $request->account_status;
+        $previousRole         = $user->role;
+        $user->name           = $request->input('name');
+        $user->email          = $request->input('email');
+        $user->role           = $request->input('role');
+        $user->birthday       = $request->input('birthday');
+        $user->grade_range_id = $request->input('grade_range_id');
+
+        if ($previousRole !== $user->role) {
+            Log::info('admin.user.role_change', [
+                'admin_id'  => auth()->id(),
+                'target_id' => $user->id,
+                'from'      => $previousRole,
+                'to'        => $user->role,
+            ]);
+        }
+
+        if ($request->has('is_active')) {
+            $user->is_active = (bool) $request->input('is_active');
+        }
+
+        if ($request->has('is_blocked')) {
+            $becameBlocked    = (bool) $request->input('is_blocked');
+            $user->is_blocked = $becameBlocked;
+
+            if ($becameBlocked) {
+                $user->block_reason = $request->input('block_reason');
+                $user->blocked_at   = $user->blocked_at ?? now();
+                $user->blocked_by   = $user->blocked_by ?? auth()->id();
+            } else {
+                $user->block_reason = null;
+                $user->blocked_at   = null;
+                $user->blocked_by   = null;
+            }
+        }
 
         if ($request->filled('password')) {
-            $user->password = Hash::make($request->password);
+            $user->password = Hash::make($request->input('password'));
         }
 
         $user->save();
@@ -175,14 +233,18 @@ class UserManagementController extends Controller
     {
         $user = User::findOrFail($id);
 
-        // Проверяем, не пытаемся ли мы удалить администратора
         if ($user->role === 'admin') {
             return response()->json([
                 'message' => 'Cannot delete admin user'
             ], 403);
         }
 
-        // Удаляем пользователя
+        Log::info('admin.user.delete', [
+            'admin_id'    => auth()->id(),
+            'target_id'   => $user->id,
+            'target_role' => $user->role,
+        ]);
+
         $user->delete();
 
         return response()->json([
@@ -231,22 +293,25 @@ class UserManagementController extends Controller
 
         $isBlocked = $request->input('is_blocked');
 
-        // Обновляем статус блокировки
         $user->is_blocked = $isBlocked;
 
-        // Если блокируем пользователя, то сохраняем причину и метаданные
         if ($isBlocked) {
             $user->block_reason = $request->input('reason');
             $user->blocked_at = now();
             $user->blocked_by = auth()->id();
         } else {
-            // Если разблокируем, то очищаем информацию о блокировке
             $user->block_reason = null;
             $user->blocked_at = null;
             $user->blocked_by = null;
         }
 
         $user->save();
+
+        Log::info($isBlocked ? 'admin.user.block' : 'admin.user.unblock', [
+            'admin_id'  => auth()->id(),
+            'target_id' => $user->id,
+            'reason'    => $isBlocked ? $request->input('reason') : null,
+        ]);
 
         return response()->json([
             'message' => $isBlocked ? 'User has been blocked' : 'User has been unblocked',
@@ -307,9 +372,13 @@ class UserManagementController extends Controller
             ], 422);
         }
 
-        // Обновляем статус активации
         $user->is_active = $request->input('is_active');
         $user->save();
+
+        Log::info($user->is_active ? 'admin.user.activate' : 'admin.user.deactivate', [
+            'admin_id'  => auth()->id(),
+            'target_id' => $user->id,
+        ]);
 
         return response()->json([
             'message' => $user->is_active ? 'User has been activated' : 'User has been deactivated',
@@ -352,15 +421,11 @@ class UserManagementController extends Controller
             ], 422);
         }
 
-        // Получаем идентификаторы пользователей и причину блокировки
         $userIds = $request->input('user_ids');
         $reason = $request->input('reason');
-
-        // Обновляем пользователей
         $now = now();
         $authId = auth()->id();
 
-        // Выполняем массовое обновление
         $affectedRows = User::whereIn('id', $userIds)
             ->update([
                 'is_blocked' => true,
@@ -368,6 +433,13 @@ class UserManagementController extends Controller
                 'blocked_at' => $now,
                 'blocked_by' => $authId
             ]);
+
+        Log::info('admin.user.bulk_block', [
+            'admin_id'      => $authId,
+            'target_ids'    => $userIds,
+            'affected_rows' => $affectedRows,
+            'reason'        => $reason,
+        ]);
 
         return response()->json([
             'message' => "{$affectedRows} users have been blocked",

@@ -14,18 +14,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->prepend(\App\Http\Middleware\CorsMiddleware::class);
+
         $middleware->alias([
             'cors' => \App\Http\Middleware\CorsMiddleware::class,
             'user.status' => \App\Http\Middleware\CheckUserStatus::class,
             'role' => \App\Http\Middleware\RoleMiddleware::class,
-
+            
          ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
         $exceptions->context(fn () => [
-
-            'foo' => 'bar',
-
+            'user_id'    => auth()->id(),
+            'request_id' => request()?->headers->get('X-Request-Id'),
         ]);
     })->create();

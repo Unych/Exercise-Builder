@@ -135,8 +135,9 @@ class AuthController extends Controller
             ]);
 
         } catch (AuthException $e) {
-            Log::warning('Auth validation error', [
+            Log::warning('auth.login.failed', [
                 'email' => $request->email,
+                'ip'    => $request->ip(),
                 'error' => $e->getMessage(),
             ]);
 
@@ -189,7 +190,11 @@ class AuthController extends Controller
     )]
     public function logout()
     {
-        Auth::user()->tokens()->delete();
+        $token = request()->user()?->currentAccessToken();
+
+        if ($token) {
+            $token->delete();
+        }
 
         return response()->json(['message' => 'Logged out'], 200);
     }
@@ -268,7 +273,7 @@ class AuthController extends Controller
             $user = auth()->user();
 
             if ($user->photo) {
-                Storage::delete('public/photos/' . $user->photo);
+                Storage::disk('public')->delete('photos/' . $user->photo);
             }
 
             $file = $request->file('photo');

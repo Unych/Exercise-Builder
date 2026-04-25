@@ -20,15 +20,13 @@ class CheckUserStatus
         $user = $request->user();
 
         if ($user) {
-            // Проверка, заблокирован ли пользователь
             if ($user->is_blocked) {
                 return new JsonResponse([
-                    'message' => 'Your account has been blocked. Reason: ' . ($user->blocked_reason ?: 'Not specified'),
+                    'message' => 'Your account has been blocked. Reason: ' . ($user->block_reason ?: 'Not specified'),
                     'status' => 'blocked'
                 ], 403);
             }
 
-            // Проверка, активирован ли пользователь
             if (!$user->is_active) {
                 return new JsonResponse([
                     'message' => 'Your account is not active. Please contact administrator.',
