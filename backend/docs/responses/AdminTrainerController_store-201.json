@@ -1,0 +1,29 @@
+{
+    "data": {
+        "id": 16,
+        "name": "Smoke single_choice 6c673df38d87",
+        "description": null,
+        "type": "single_choice",
+        "category": "smoke-6c673df38d87",
+        "instructions": null,
+        "is_active": true,
+        "icon": null,
+        "image": null,
+        "video": null,
+        "audio": null,
+        "timer": null,
+        "mechanic_config": {
+            "options": [
+                {
+                    "label": "Yes",
+                    "is_correct": true
+                }
+            ],
+            "feedback": {
+                "correct": "OK",
+                "incorrect": "No"
+            }
+        },
+        "created_at": "2026-11-28T09:45:33.000000Z"
+    }
+}

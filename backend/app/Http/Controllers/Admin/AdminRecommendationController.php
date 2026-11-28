@@ -4,58 +4,42 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RecommendationRequest;
-use App\Http\Resources\Admin\RecommendationResource;
+use App\Http\Resources\Admin\RecommendationCollection;
+use App\Http\Resources\RecommendationResource;
 use App\Models\Recommendation;
-use App\Services\Admin\RecommendationService;
+use App\Repositories\RecommendationRepository;
 use Illuminate\Support\Facades\Log;
-use OpenApi\Attributes as OA;
+use Throwable;
 
 class AdminRecommendationController extends Controller
 {
-    private RecommendationService $service;
+    public function __construct(
+        private readonly RecommendationRepository $recommendationRepository,
+    ) {}
 
-    public function __construct(RecommendationService $service)
-    {
-        $this->service = $service;
-    }
-
-    #[OA\Get(
-        path: "/api/admin/recommendations",
-        summary: "Admin: List recommendations",
-        description: "Returns paginated list of all recommendations. Admin only.",
-        tags: ["Admin Recommendations"],
-        security: [["bearerAuth" => []]]
-    )]
-    #[OA\Response(
-        response: 200,
-        description: "List of recommendations",
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(
-                    property: "data",
-                    type: "array",
-                    items: new OA\Items(ref: "#/components/schemas/Recommendation")
-                ),
-                new OA\Property(
-                    property: "pagination",
-                    type: "object",
-                    properties: [
-                        new OA\Property(property: "page", type: "integer"),
-                        new OA\Property(property: "per_page", type: "integer"),
-                        new OA\Property(property: "total", type: "integer"),
-                        new OA\Property(property: "last_page", type: "integer"),
-                    ]
-                )
-            ]
-        )
-    )]
-    #[OA\Response(response: 500, description: "Internal server error")]
+    /**
+     * Admin: List recommendations
+     *
+     * Returns paginated list of all recommendations. Admin only.
+     *
+     * @group Admin Recommendations
+     *
+     * @authenticated
+     *
+     * @queryParam page integer Minimum: 1. Example: 1
+     *
+     * @responseFile 200 docs/responses/AdminRecommendationController_index-200.json
+     *
+     * @response 500 {"message":"Internal server error"}
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     */
     public function index()
     {
         try {
-            return response()->json($this->service->list());
+            return response()->json(new RecommendationCollection($this->recommendationRepository->paginate()));
 
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::channel('handler_error')->error('Recommendations index error', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -65,36 +49,31 @@ class AdminRecommendationController extends Controller
         }
     }
 
-    #[OA\Get(
-        path: "/api/admin/recommendations/{id}",
-        summary: "Admin: Get recommendation by ID",
-        tags: ["Admin Recommendations"],
-        security: [["bearerAuth" => []]]
-    )]
-    #[OA\Parameter(
-        name: "id",
-        in: "path",
-        required: true,
-        description: "Recommendation ID",
-        schema: new OA\Schema(type: "integer")
-    )]
-    #[OA\Response(
-        response: 200,
-        description: "Recommendation found",
-        content: new OA\JsonContent(ref: "#/components/schemas/Recommendation")
-    )]
-    #[OA\Response(response: 404, description: "Not found")]
-    #[OA\Response(response: 500, description: "Internal server error")]
+    /**
+     * Admin: Get recommendation by ID
+     *
+     * @group Admin Recommendations
+     *
+     * @authenticated
+     *
+     * @urlParam recommendation integer required Recommendation ID Example: 1
+     *
+     * @responseFile 200 docs/responses/AdminRecommendationController_show-200.json
+     *
+     * @response 500 {"message":"Internal server error"}
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     */
     public function show($id)
     {
         try {
             return response()->json(new RecommendationResource(
-                $this->service->find($id)
+                $this->recommendationRepository->findOrFail($id)
             ));
 
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::channel('handler_error')->error('Recommendation show error', [
-                'id'    => $id,
+                'id' => $id,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -103,130 +82,102 @@ class AdminRecommendationController extends Controller
         }
     }
 
-    #[OA\Post(
-        path: "/api/admin/recommendations",
-        summary: "Admin: Create recommendation",
-        tags: ["Admin Recommendations"],
-        security: [["bearerAuth" => []]]
-    )]
-    #[OA\RequestBody(
-        required: true,
-        content: new OA\JsonContent(
-            required: ["text"],
-            properties: [
-                new OA\Property(property: "text", type: "string"),
-                new OA\Property(property: "image", type: "string", nullable: true)
-            ]
-        )
-    )]
-    #[OA\Response(
-        response: 201,
-        description: "Recommendation created",
-        content: new OA\JsonContent(ref: "#/components/schemas/Recommendation")
-    )]
-    #[OA\Response(response: 422, description: "Validation error")]
-    #[OA\Response(response: 500, description: "Internal server error")]
+    /**
+     * Admin: Create recommendation
+     *
+     * @group Admin Recommendations
+     *
+     * @authenticated
+     *
+     * @responseFile 201 docs/responses/AdminRecommendationController_store-201.json
+     *
+     * @response 500 {"message":"Internal server error"}
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 422 scenario="Validation error"
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     */
     public function store(RecommendationRequest $request)
     {
         try {
-            $rec = $this->service->create($request->validated());
+            $recommendation = $this->recommendationRepository->create($request->validated());
 
-            return (new RecommendationResource($rec))
+            return (new RecommendationResource($recommendation))
                 ->response()
                 ->setStatusCode(201);
 
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::channel('handler_error')->error('Recommendation store error', [
                 'payload' => $request->validated(),
-                'error'   => $e->getMessage(),
-                'trace'   => $e->getTraceAsString(),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json(['message' => 'Internal server error'], 500);
         }
     }
 
-    #[OA\Put(
-        path: "/api/admin/recommendations/{id}",
-        summary: "Admin: Update recommendation",
-        tags: ["Admin Recommendations"],
-        security: [["bearerAuth" => []]]
-    )]
-    #[OA\Parameter(
-        name: "id",
-        in: "path",
-        required: true,
-        schema: new OA\Schema(type: "integer")
-    )]
-    #[OA\RequestBody(
-        required: true,
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(property: "text", type: "string"),
-                new OA\Property(property: "image", type: "string", nullable: true)
-            ]
-        )
-    )]
-    #[OA\Response(
-        response: 200,
-        description: "Recommendation updated",
-        content: new OA\JsonContent(ref: "#/components/schemas/Recommendation")
-    )]
-    #[OA\Response(response: 404, description: "Not found")]
-    #[OA\Response(response: 422, description: "Validation error")]
-    #[OA\Response(response: 500, description: "Internal server error")]
+    /**
+     * Admin: Update recommendation
+     *
+     * @group Admin Recommendations
+     *
+     * @authenticated
+     *
+     * @urlParam recommendation integer required  Example: 1
+     *
+     * @responseFile 200 docs/responses/AdminRecommendationController_update-200.json
+     *
+     * @response 500 {"message":"Internal server error"}
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 404 scenario="Not found"
+     * @response 422 scenario="Validation error"
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     */
     public function update(RecommendationRequest $request, Recommendation $recommendation)
     {
         try {
-            $updated = $this->service->update($recommendation, $request->validated());
+            $updated = $this->recommendationRepository->update($recommendation, $request->validated());
 
             return new RecommendationResource($updated);
 
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::channel('handler_error')->error('Recommendation update error', [
-                'id'      => $recommendation->id,
+                'id' => $recommendation->id,
                 'payload' => $request->validated(),
-                'error'   => $e->getMessage(),
-                'trace'   => $e->getTraceAsString(),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json(['message' => 'Internal server error'], 500);
         }
     }
 
-    #[OA\Delete(
-        path: "/api/admin/recommendations/{id}",
-        summary: "Admin: Delete recommendation",
-        tags: ["Admin Recommendations"],
-        security: [["bearerAuth" => []]]
-    )]
-    #[OA\Parameter(
-        name: "id",
-        in: "path",
-        required: true,
-        schema: new OA\Schema(type: "integer")
-    )]
-    #[OA\Response(
-        response: 200,
-        description: "Recommendation deleted",
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(property: "message", type: "string")
-            ]
-        )
-    )]
-    #[OA\Response(response: 404, description: "Not found")]
-    #[OA\Response(response: 500, description: "Internal server error")]
+    /**
+     * Admin: Delete recommendation
+     *
+     * @group Admin Recommendations
+     *
+     * @authenticated
+     *
+     * @urlParam recommendation integer required  Example: 1
+     *
+     * @responseFile 200 docs/responses/AdminRecommendationController_destroy-200.json
+     *
+     * @response 500 {"message":"Internal server error"}
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 404 scenario="Not found"
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     */
     public function destroy(Recommendation $recommendation)
     {
         try {
-            $this->service->delete($recommendation);
+            $this->recommendationRepository->delete($recommendation);
 
             return response()->json(['message' => 'Deleted']);
 
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::channel('handler_error')->error('Recommendation destroy error', [
-                'id'    => $recommendation->id,
+                'id' => $recommendation->id,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);

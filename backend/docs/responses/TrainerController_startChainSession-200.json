@@ -1,0 +1,15 @@
+{
+    "message": "Session started",
+    "session": {
+        "id": 4,
+        "session_token": "5cde34ee-6405-4ee9-9539-dc2d42a00465",
+        "trainer_chain_id": 6,
+        "user_id": 13,
+        "started_at": "2026-11-28T09:45:34.000000Z",
+        "finished_at": null,
+        "status": true,
+        "total_correct": 0,
+        "total_questions": 0,
+        "total_time": 0
+    }
+}

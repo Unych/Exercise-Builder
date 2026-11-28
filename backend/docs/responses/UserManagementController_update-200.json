@@ -1,0 +1,21 @@
+{
+    "message": "User updated successfully",
+    "user": {
+        "id": 13,
+        "name": "HTTP smoke managed",
+        "email": "smoke-6c673df38d87@example.test",
+        "email_verified_at": null,
+        "photo": null,
+        "role": "student",
+        "is_active": true,
+        "is_blocked": false,
+        "block_reason": null,
+        "blocked_at": null,
+        "blocked_by": null,
+        "birthday": null,
+        "grade_range_id": null,
+        "created_at": "2026-11-28T09:45:33.000000Z",
+        "updated_at": "2026-11-28T09:45:33.000000Z",
+        "last_login_at": null
+    }
+}

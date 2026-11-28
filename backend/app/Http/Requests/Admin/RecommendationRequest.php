@@ -6,15 +6,10 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class RecommendationRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [
-            'text'  => ['required', 'string'],
+            'text' => ['required', 'string'],
             'image' => ['nullable', 'string'],
         ];
     }
@@ -23,7 +18,7 @@ class RecommendationRequest extends FormRequest
     {
         return [
             'text.required' => 'Recommendation text is required.',
-            'text.string'   => 'Recommendation text must be a string.',
+            'text.string' => 'Recommendation text must be a string.',
         ];
     }
 }

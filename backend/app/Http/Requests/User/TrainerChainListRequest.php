@@ -4,13 +4,9 @@ namespace App\Http\Requests\User;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/** Query parameters. */
 class TrainerChainListRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [
@@ -24,7 +20,7 @@ class TrainerChainListRequest extends FormRequest
         return $this->input('grade');
     }
 
-    public function limit(): int
+    public function perPage(): int
     {
         return $this->input('limit', 20);
     }

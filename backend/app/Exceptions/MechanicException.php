@@ -4,7 +4,4 @@ namespace App\Exceptions;
 
 use Exception;
 
-class MechanicException extends Exception
-{
-    //
-}
+class MechanicException extends Exception {}

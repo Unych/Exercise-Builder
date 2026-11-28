@@ -1,0 +1,528 @@
+[
+  {
+    "method": "DELETE",
+    "uri": "api/admin/media/delete",
+    "action": "App\\Http\\Controllers\\Admin\\AdminMediaController@delete",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/admin/media/upload",
+    "action": "App\\Http\\Controllers\\Admin\\AdminMediaController@upload",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/admin/recommendations",
+    "action": "App\\Http\\Controllers\\Admin\\AdminRecommendationController@index",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/admin/recommendations",
+    "action": "App\\Http\\Controllers\\Admin\\AdminRecommendationController@store",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/admin/recommendations/{recommendation}",
+    "action": "App\\Http\\Controllers\\Admin\\AdminRecommendationController@show",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "PUT",
+    "uri": "api/admin/recommendations/{recommendation}",
+    "action": "App\\Http\\Controllers\\Admin\\AdminRecommendationController@update",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/admin/recommendations/{recommendation}",
+    "action": "App\\Http\\Controllers\\Admin\\AdminRecommendationController@destroy",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/admin/statistics/trainer-chains",
+    "action": "App\\Http\\Controllers\\Admin\\AdminStatisticsController@trainerChains",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/admin/statistics/trainer-chains/export",
+    "action": "App\\Http\\Controllers\\Admin\\AdminStatisticsController@trainerChainsExport",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/admin/trainer-chains",
+    "action": "App\\Http\\Controllers\\Admin\\AdminTrainerChainController@index",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/admin/trainer-chains",
+    "action": "App\\Http\\Controllers\\Admin\\AdminTrainerChainController@store",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/admin/trainer-chains/{trainerChain}",
+    "action": "App\\Http\\Controllers\\Admin\\AdminTrainerChainController@show",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "PUT",
+    "uri": "api/admin/trainer-chains/{trainerChain}",
+    "action": "App\\Http\\Controllers\\Admin\\AdminTrainerChainController@update",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/admin/trainer-chains/{trainerChain}",
+    "action": "App\\Http\\Controllers\\Admin\\AdminTrainerChainController@destroy",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/admin/trainers",
+    "action": "App\\Http\\Controllers\\Admin\\AdminTrainerController@index",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/admin/trainers",
+    "action": "App\\Http\\Controllers\\Admin\\AdminTrainerController@store",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/admin/trainers/{trainer}",
+    "action": "App\\Http\\Controllers\\Admin\\AdminTrainerController@show",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "PUT",
+    "uri": "api/admin/trainers/{trainer}",
+    "action": "App\\Http\\Controllers\\Admin\\AdminTrainerController@update",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/admin/trainers/{trainer}",
+    "action": "App\\Http\\Controllers\\Admin\\AdminTrainerController@destroy",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/admin/trainers/{trainer}/stats",
+    "action": "App\\Http\\Controllers\\Admin\\AdminTrainerController@getStats",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/admin/trainers/{trainer}/toggle",
+    "action": "App\\Http\\Controllers\\Admin\\AdminTrainerController@toggleStatus",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/admin/users",
+    "action": "App\\Http\\Controllers\\Admin\\UserManagementController@index",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/admin/users/bulk-block",
+    "action": "App\\Http\\Controllers\\Admin\\UserManagementController@bulkBlock",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/admin/users/{id}",
+    "action": "App\\Http\\Controllers\\Admin\\UserManagementController@show",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "PUT",
+    "uri": "api/admin/users/{id}",
+    "action": "App\\Http\\Controllers\\Admin\\UserManagementController@update",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "uri": "api/admin/users/{id}",
+    "action": "App\\Http\\Controllers\\Admin\\UserManagementController@destroy",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/admin/users/{id}/activate",
+    "action": "App\\Http\\Controllers\\Admin\\UserManagementController@setActive",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/admin/users/{id}/block",
+    "action": "App\\Http\\Controllers\\Admin\\UserManagementController@setBlocked",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "App\\Http\\Middleware\\RoleMiddleware:admin"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/login",
+    "action": "App\\Http\\Controllers\\AuthController@login",
+    "middleware": [
+      "api",
+      "Illuminate\\Routing\\Middleware\\ThrottleRequests:6,1"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/logout",
+    "action": "App\\Http\\Controllers\\AuthController@logout",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/password/email",
+    "action": "App\\Http\\Controllers\\PasswordResetController@sendResetLink",
+    "middleware": [
+      "api",
+      "Illuminate\\Routing\\Middleware\\ThrottleRequests:5,1"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/password/reset",
+    "action": "App\\Http\\Controllers\\PasswordResetController@resetPassword",
+    "middleware": [
+      "api",
+      "Illuminate\\Routing\\Middleware\\ThrottleRequests:5,1"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/recommendation/{recommendation}",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@recommendationById",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/register",
+    "action": "App\\Http\\Controllers\\AuthController@register",
+    "middleware": [
+      "api",
+      "Illuminate\\Routing\\Middleware\\ThrottleRequests:10,1"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/trainer-chains",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@chains",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/trainer-chains/{trainerChain}",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@chainShow",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/trainer-chains/{trainerChain}/active-session",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@activeChainSession",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/trainer-chains/{trainerChain}/results",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@results",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/trainer-chains/{trainerChain}/sessions/{sessionToken}/finish",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@finishChainSession",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/trainer-chains/{trainerChain}/sessions/{sessionToken}/finish-item/{trainer}",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@finishChainSessionItem",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/trainer-chains/{trainerChain}/sessions/{sessionToken}/start-item/{trainer}",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@startChainSessionItem",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/trainer-chains/{trainerChain}/start-session",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@startChainSession",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/trainers",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@index",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/trainers/{trainer}",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@show",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/trainers/{trainer}/intro",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@intro",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/trainers/{trainer}/submit",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@submit",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "Illuminate\\Routing\\Middleware\\ThrottleRequests:60,1"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/user",
+    "action": "App\\Http\\Controllers\\AuthController@getUser",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "POST",
+    "uri": "api/user/photo",
+    "action": "App\\Http\\Controllers\\AuthController@updatePhoto",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus",
+      "Illuminate\\Routing\\Middleware\\ThrottleRequests:10,1"
+    ]
+  },
+  {
+    "method": "PUT",
+    "uri": "api/user/profile",
+    "action": "App\\Http\\Controllers\\AuthController@updateProfile",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  },
+  {
+    "method": "GET|HEAD",
+    "uri": "api/user/trainers/statistics",
+    "action": "App\\Http\\Controllers\\User\\TrainerController@userHistory",
+    "middleware": [
+      "api",
+      "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+      "App\\Http\\Middleware\\CheckUserStatus"
+    ]
+  }
+]

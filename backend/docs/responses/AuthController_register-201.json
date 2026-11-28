@@ -1,0 +1,21 @@
+{
+    "user": {
+        "name": "HTTP smoke",
+        "email": "smoke-6c673df38d87@example.test",
+        "birthday": null,
+        "grade_range_id": 1,
+        "role": "student",
+        "is_active": true,
+        "is_blocked": false,
+        "updated_at": "2026-11-28T09:45:33.000000Z",
+        "created_at": "2026-11-28T09:45:33.000000Z",
+        "id": 13,
+        "grade_range": {
+            "id": 1,
+            "label": "1-4 класс",
+            "created_at": "2026-11-28T08:25:56.000000Z",
+            "updated_at": "2026-11-28T08:25:56.000000Z"
+        }
+    },
+    "token": "example-token"
+}

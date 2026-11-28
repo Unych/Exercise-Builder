@@ -1,0 +1,93 @@
+{
+    "data": [
+        {
+            "chain_id": 6,
+            "finished_at": "2026-11-28",
+            "student_name": "HTTP smoke edited",
+            "chain_name": "Smoke chain 6c673df38d87 updated",
+            "grade_range": "1-4 класс",
+            "total_time": 0,
+            "trainers": [
+                {
+                    "trainer_id": 16,
+                    "trainer_name": "Smoke single_choice 6c673df38d87",
+                    "trainer_type": "single_choice",
+                    "trainer_category": "smoke-6c673df38d87",
+                    "total_correct": 1,
+                    "total_questions": 1,
+                    "time_spent": 0
+                },
+                {
+                    "trainer_id": 17,
+                    "trainer_name": "Smoke dropdown 6c673df38d87",
+                    "trainer_type": "dropdown",
+                    "trainer_category": "smoke-6c673df38d87",
+                    "total_correct": 1,
+                    "total_questions": 1,
+                    "time_spent": 0
+                },
+                {
+                    "trainer_id": 18,
+                    "trainer_name": "Smoke quiz 6c673df38d87",
+                    "trainer_type": "quiz",
+                    "trainer_category": "smoke-6c673df38d87",
+                    "total_correct": 1,
+                    "total_questions": 1,
+                    "time_spent": 0
+                },
+                {
+                    "trainer_id": 19,
+                    "trainer_name": "Smoke numeric 6c673df38d87",
+                    "trainer_type": "numeric",
+                    "trainer_category": "smoke-6c673df38d87",
+                    "total_correct": 1,
+                    "total_questions": 1,
+                    "time_spent": 0
+                },
+                {
+                    "trainer_id": 20,
+                    "trainer_name": "Smoke picture_choice 6c673df38d87",
+                    "trainer_type": "picture_choice",
+                    "trainer_category": "smoke-6c673df38d87",
+                    "total_correct": 1,
+                    "total_questions": 1,
+                    "time_spent": 0
+                }
+            ]
+        },
+        {
+            "chain_id": 1,
+            "finished_at": "2025-12-20",
+            "student_name": "Student",
+            "chain_name": "Логика и внимание (базовый)",
+            "grade_range": "1-4 класс",
+            "total_time": 120,
+            "trainers": [
+                {
+                    "trainer_id": 1,
+                    "trainer_name": "Single Choice -  Тест с единственным выбором",
+                    "trainer_type": "single_choice",
+                    "trainer_category": "conceptual_thinking",
+                    "total_correct": 1,
+                    "total_questions": 1,
+                    "time_spent": 60
+                },
+                {
+                    "trainer_id": 2,
+                    "trainer_name": "Dropdown — Лиса (Полный текст)",
+                    "trainer_type": "dropdown",
+                    "trainer_category": "logical_thinking",
+                    "total_correct": 5,
+                    "total_questions": 6,
+                    "time_spent": 60
+                }
+            ]
+        }
+    ],
+    "pagination": {
+        "page": 1,
+        "per_page": 10,
+        "total": 2,
+        "last_page": 1
+    }
+}

@@ -1,0 +1,54 @@
+{
+    "data": [
+        {
+            "id": 6,
+            "name": "Smoke chain 6c673df38d87 updated",
+            "trainers": [
+                16,
+                17,
+                18,
+                19,
+                20
+            ],
+            "recommendation_ids": [
+                8
+            ],
+            "completed_count": 0,
+            "grade_range": "1-4 класс"
+        },
+        {
+            "id": 2,
+            "name": "Развитие мышления (расширенный)",
+            "trainers": [
+                2,
+                3
+            ],
+            "recommendation_ids": [
+                5,
+                4
+            ],
+            "completed_count": 0,
+            "grade_range": "5-9 класс"
+        },
+        {
+            "id": 1,
+            "name": "Логика и внимание (базовый)",
+            "trainers": [
+                1,
+                2
+            ],
+            "recommendation_ids": [
+                1,
+                2
+            ],
+            "completed_count": 0,
+            "grade_range": "1-4 класс"
+        }
+    ],
+    "pagination": {
+        "page": 1,
+        "per_page": 20,
+        "total": 3,
+        "last_page": 1
+    }
+}

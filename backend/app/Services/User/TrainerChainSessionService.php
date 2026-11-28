@@ -7,48 +7,46 @@ use App\Models\Trainer;
 use App\Models\TrainerChain;
 use App\Models\TrainerChainSession;
 use App\Models\TrainerChainSessionItem;
+use App\Repositories\TrainerChainSessionRepository;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class TrainerChainSessionService
 {
+    public function __construct(
+        private readonly TrainerChainSessionRepository $trainerChainSessionRepository,
+    ) {}
 
     public function startChainSession(TrainerChain $chain): TrainerChainSession
     {
         if ($chain->is_active !== true) {
             Log::warning('Inactive trainer chain start attempt', [
                 'chain_id' => $chain->id,
-                'user_id'  => Auth::id(),
+                'user_id' => Auth::id(),
             ]);
 
             throw new TrainerChainSessionException('Trainer chain is inactive');
         }
 
-        $existing = TrainerChainSession::where('trainer_chain_id', $chain->id)
-            ->where('user_id', Auth::id())
-            ->where('status', true)
-            ->first();
+        $existing = $this->trainerChainSessionRepository->findActive($chain->id, Auth::id());
 
         if ($existing) {
             return $existing;
         }
 
-        return TrainerChainSession::create([
-            'user_id'          => Auth::id(),
+        return $this->trainerChainSessionRepository->create([
+            'user_id' => Auth::id(),
             'trainer_chain_id' => $chain->id,
-            'session_token'    => Str::uuid()->toString(),
-            'started_at'       => now(),
-            'status'           => true,
-            'total_correct'    => 0,
-            'total_questions'  => 0,
-            'total_time'       => 0,
+            'session_token' => Str::uuid()->toString(),
+            'started_at' => now(),
+            'status' => true,
+            'total_correct' => 0,
+            'total_questions' => 0,
+            'total_time' => 0,
         ]);
     }
 
-    /**
-     * Старт упражнения в цепочке
-     */
     public function startChainSessionItem(
         TrainerChain $chain,
         string $token,
@@ -59,22 +57,17 @@ class TrainerChainSessionService
 
         $trainerIds = $chain->trainers ?? [];
 
-        if (!in_array($trainer->id, $trainerIds, true)) {
+        if (! in_array($trainer->id, $trainerIds, true)) {
             throw new TrainerChainSessionException('Trainer does not belong to this chain');
         }
 
-        $activeItem = TrainerChainSessionItem::where('chain_session_id', $session->id)
-            ->where('is_completed', false)
-            ->first();
+        $activeItem = $this->trainerChainSessionRepository->findUnfinishedItemForSession($session->id);
 
         if ($activeItem && $activeItem->trainer_id !== $trainer->id) {
             throw new TrainerChainSessionException('Another chain item is already in progress');
         }
 
-        $completedTrainerIds = TrainerChainSessionItem::where('chain_session_id', $session->id)
-            ->where('is_completed', true)
-            ->pluck('trainer_id')
-            ->all();
+        $completedTrainerIds = $this->trainerChainSessionRepository->completedTrainerIds($session->id);
 
         $expectedTrainerId = $trainerIds[count($completedTrainerIds)] ?? null;
 
@@ -86,20 +79,17 @@ class TrainerChainSessionService
             return $activeItem;
         }
 
-        return TrainerChainSessionItem::create([
+        return $this->trainerChainSessionRepository->createItem([
             'chain_session_id' => $session->id,
-            'trainer_id'       => $trainer->id,
-            'started_at'       => now(),
-            'correct_answers'  => 0,
-            'total_answers'    => 0,
-            'time_spent'       => 0,
-            'is_completed'     => false,
+            'trainer_id' => $trainer->id,
+            'started_at' => now(),
+            'correct_answers' => 0,
+            'total_answers' => 0,
+            'time_spent' => 0,
+            'is_completed' => false,
         ]);
     }
 
-    /**
-     * Завершение упражнения в цепочке
-     */
     public function finishChainSessionItem(
         TrainerChain $chain,
         Trainer $trainer,
@@ -114,31 +104,25 @@ class TrainerChainSessionService
 
         $session = $this->getActiveSession($chain, $token);
 
-        $item = TrainerChainSessionItem::where('chain_session_id', $session->id)
-            ->where('trainer_id', $trainer->id)
-            ->where('is_completed', false)
-            ->first();
+        $item = $this->trainerChainSessionRepository->findUnfinishedItemForTrainer($session->id, $trainer->id);
 
-        if (!$item) {
+        if (! $item) {
             throw new TrainerChainSessionException('Chain session item not started');
         }
 
-        $item->finished_at     = now();
-        $item->time_spent      = $item->started_at
+        $item->finished_at = now();
+        $item->time_spent = $item->started_at
             ? $item->started_at->diffInSeconds(now())
             : 0;
         $item->correct_answers = $correct;
-        $item->total_answers   = $total;
-        $item->is_completed    = true;
+        $item->total_answers = $total;
+        $item->is_completed = true;
 
-        $item->save();
+        $this->trainerChainSessionRepository->saveItem($item);
 
         return $item;
     }
 
-    /**
-     * Завершение всей цепочки
-     */
     public function finishChainSession(
         TrainerChain $chain,
         string $token
@@ -146,19 +130,19 @@ class TrainerChainSessionService
 
         $session = $this->getActiveSession($chain, $token);
 
-        $items = TrainerChainSessionItem::where('chain_session_id', $session->id)->get();
+        $items = $this->trainerChainSessionRepository->items($session->id);
 
         if ($items->isEmpty()) {
             throw new TrainerChainSessionException('Cannot finish empty chain session');
         }
 
-        $session->total_correct   = $items->sum('correct_answers');
+        $session->total_correct = $items->sum('correct_answers');
         $session->total_questions = $items->sum('total_answers');
-        $session->total_time      = $items->sum('time_spent');
-        $session->finished_at     = now();
-        $session->status          = false;
+        $session->total_time = $items->sum('time_spent');
+        $session->finished_at = now();
+        $session->status = false;
 
-        $session->save();
+        $this->trainerChainSessionRepository->save($session);
 
         return $session;
     }
@@ -168,13 +152,9 @@ class TrainerChainSessionService
         string $token
     ): TrainerChainSession {
 
-        $session = TrainerChainSession::where('session_token', $token)
-            ->where('trainer_chain_id', $chain->id)
-            ->where('user_id', Auth::id())
-            ->where('status', true)
-            ->first();
+        $session = $this->trainerChainSessionRepository->findActiveByToken($chain->id, Auth::id(), $token);
 
-        if (!$session) {
+        if (! $session) {
             throw new TrainerChainSessionException('Active chain session not found');
         }
 
@@ -183,38 +163,23 @@ class TrainerChainSessionService
 
     public function getActiveChainSession(TrainerChain $chain): ?array
     {
-        $session = TrainerChainSession::query()
-            ->where('trainer_chain_id', $chain->id)
-            ->where('user_id', Auth::id())
-            ->where('status', 1)
-            ->first();
+        $session = $this->trainerChainSessionRepository->findActive($chain->id, Auth::id());
 
         if ($session === null) {
             return null;
         }
 
-        $activeItem = TrainerChainSessionItem::query()
-            ->where('chain_session_id', $session->id)
-            ->where('is_completed', false)
-            ->orderBy('id')
-            ->first();
+        $activeItem = $this->trainerChainSessionRepository->findFirstUnfinishedItemById($session->id);
 
         return [
-            'session'      => $session,
+            'session' => $session,
             'current_item' => $activeItem,
         ];
     }
 
     public function getFinishedChainResult(TrainerChain $trainerChain): array
     {
-        $session = TrainerChainSession::query()
-            ->where('trainer_chain_id', $trainerChain->id)
-            ->where('user_id', Auth::id())
-            ->where('status', false)
-            ->whereNotNull('finished_at')
-            ->with(['items.trainer'])
-            ->orderByDesc('finished_at')
-            ->first();
+        $session = $this->trainerChainSessionRepository->latestFinished($trainerChain->id, Auth::id());
 
         if ($session === null) {
             throw new TrainerChainSessionException('Chain results not found');
@@ -226,7 +191,7 @@ class TrainerChainSessionService
 
         return [
             'session' => $session,
-            'items'   => $session->items,
+            'items' => $session->items,
         ];
     }
 }

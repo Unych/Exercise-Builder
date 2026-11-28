@@ -21,12 +21,12 @@ class TrainerChainSessionItem extends Model
     ];
 
     protected $casts = [
-        'started_at'       => 'datetime',
-        'finished_at'      => 'datetime',
-        'correct_answers'  => 'integer',
-        'total_answers'    => 'integer',
-        'time_spent'       => 'integer',
-        'is_completed'     => 'boolean',
+        'started_at' => 'datetime',
+        'finished_at' => 'datetime',
+        'correct_answers' => 'integer',
+        'total_answers' => 'integer',
+        'time_spent' => 'integer',
+        'is_completed' => 'boolean',
     ];
 
     public function session()
@@ -37,28 +37,5 @@ class TrainerChainSessionItem extends Model
     public function trainer()
     {
         return $this->belongsTo(Trainer::class);
-    }
-
-    public function markStarted(): void
-    {
-        if (!$this->started_at) {
-            $this->started_at = now();
-            $this->save();
-        }
-    }
-
-    public function markFinished(): void
-    {
-        if (!$this->finished_at) {
-            $this->finished_at = now();
-        }
-
-        $this->is_completed = true;
-        $this->save();
-    }
-
-    public function isDone(): bool
-    {
-        return $this->is_completed === true;
     }
 }

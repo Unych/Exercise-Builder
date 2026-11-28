@@ -2,9 +2,10 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
+use App\Models\GradeRange;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class AuthTest extends TestCase
 {
@@ -18,10 +19,12 @@ class AuthTest extends TestCase
             'password' => 'password',
             'password_confirmation' => 'password',
             'role' => 'admin',
+            'grade_range_id' => GradeRange::factory()->create()->id,
         ]);
 
         $response->assertStatus(201)
-                 ->assertJsonStructure(['user', 'token']);
+            ->assertJsonStructure(['user', 'token'])
+            ->assertJsonPath('user.role', 'student');
     }
 
     public function test_user_can_login()
@@ -34,7 +37,7 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertStatus(200)
-                 ->assertJsonStructure(['user', 'token']);
+            ->assertJsonStructure(['user', 'token']);
     }
 
     public function test_user_can_logout()
@@ -42,10 +45,10 @@ class AuthTest extends TestCase
         $user = User::factory()->create(['password' => bcrypt('password')]);
         $token = $user->createToken('API Token')->plainTextToken;
 
-        $response = $this->withHeaders(['Authorization' => 'Bearer ' . $token])
-                         ->postJson('/api/logout');
+        $response = $this->withHeaders(['Authorization' => 'Bearer '.$token])
+            ->postJson('/api/logout');
 
         $response->assertStatus(200)
-                 ->assertJson(['message' => 'Logged out successfully']);
+            ->assertJson(['message' => 'Logged out']);
     }
 }

@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Middleware\CheckUserStatus;
+use App\Http\Middleware\CorsMiddleware;
+use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,18 +15,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->prepend(\App\Http\Middleware\CorsMiddleware::class);
+        $middleware->prepend(CorsMiddleware::class);
 
         $middleware->alias([
-            'cors' => \App\Http\Middleware\CorsMiddleware::class,
-            'user.status' => \App\Http\Middleware\CheckUserStatus::class,
-            'role' => \App\Http\Middleware\RoleMiddleware::class,
-            
-         ]);
+            'user.status' => CheckUserStatus::class,
+            'role' => RoleMiddleware::class,
+
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->context(fn () => [
-            'user_id'    => auth()->id(),
+            'user_id' => auth()->id(),
             'request_id' => request()?->headers->get('X-Request-Id'),
         ]);
     })->create();

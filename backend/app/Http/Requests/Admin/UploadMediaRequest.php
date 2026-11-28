@@ -6,11 +6,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UploadMediaRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [
@@ -19,7 +14,7 @@ class UploadMediaRequest extends FormRequest
                 'file',
                 'max:102400',
                 'mimes:jpg,jpeg,png,gif,webp,mp4,webm,mp3,wav,ogg',
-            ]
+            ],
         ];
     }
 
@@ -27,9 +22,9 @@ class UploadMediaRequest extends FormRequest
     {
         return [
             'file.required' => 'File is required.',
-            'file.file'     => 'Invalid file upload.',
-            'file.max'      => 'Max file size is 100MB.',
-            'file.mimes'    => 'Unsupported file format.'
+            'file.file' => 'Invalid file upload.',
+            'file.max' => 'Max file size is 100MB.',
+            'file.mimes' => 'Unsupported file format.',
         ];
     }
 }

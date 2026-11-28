@@ -28,26 +28,22 @@ class DemoUsersSeeder extends Seeder
         $gradeRangeIds = GradeRange::pluck('id')->all();
 
         for ($i = 1; $i <= self::COUNT; $i++) {
+            $email = "student{$i}@example.test";
+            if (User::where('email', $email)->exists()) {
+                continue;
+            }
+
             $first = self::FIRST_NAMES[array_rand(self::FIRST_NAMES)];
-            $last  = self::LAST_NAMES[array_rand(self::LAST_NAMES)];
+            $last = self::LAST_NAMES[array_rand(self::LAST_NAMES)];
 
-            User::firstOrCreate(
-                ['email' => ''],
-                [
-                    'name'           => "{$first} {$last}",
-                    'password'       => Hash::make(self::passwordFor($i)),
-                    'role'           => User::ROLE_STUDENT,
-                    'is_active'      => true,
-                    'is_blocked'     => false,
-                    'grade_range_id' => $gradeRangeIds ? $gradeRangeIds[array_rand($gradeRangeIds)] : null,
-                    'birthday'       => now()->subYears(random_int(8, 17))->subDays(random_int(0, 364))->toDateString(),
-                ]
-            );
+            User::factory()->unverified()->create([
+                'email' => $email,
+                'name' => "{$first} {$last}",
+                'password' => Hash::make('DemoPassword123!'),
+                'remember_token' => null,
+                'grade_range_id' => $gradeRangeIds ? $gradeRangeIds[array_rand($gradeRangeIds)] : null,
+                'birthday' => now()->subYears(random_int(8, 17))->subDays(random_int(0, 364))->toDateString(),
+            ]);
         }
-    }
-
-    public static function passwordFor(int $index): string
-    {
-        return '';
     }
 }

@@ -44,14 +44,13 @@ Route::middleware(['auth:sanctum', 'user.status'])->group(function () {
     Route::get('/user/trainers/statistics', [TrainerController::class, 'userHistory']);
 });
 
-
 Route::middleware(['auth:sanctum', 'user.status', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/users', [UserManagementController::class, 'index']);
     Route::get('/users/{id}', [UserManagementController::class, 'show']);
     Route::put('/users/{id}', [UserManagementController::class, 'update']);
     Route::delete('/users/{id}', [UserManagementController::class, 'destroy']);
-    Route::post('/users/{id}/block', [UserManagementController::class, 'toggleBlock']);
-    Route::post('/users/{id}/activate', [UserManagementController::class, 'toggleActive']);
+    Route::post('/users/{id}/block', [UserManagementController::class, 'setBlocked']);
+    Route::post('/users/{id}/activate', [UserManagementController::class, 'setActive']);
     Route::post('/users/bulk-block', [UserManagementController::class, 'bulkBlock']);
 
     Route::get('/trainers', [AdminTrainerController::class, 'index']);

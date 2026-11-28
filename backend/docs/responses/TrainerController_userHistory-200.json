@@ -1,0 +1,65 @@
+{
+    "data": [
+        {
+            "id": 16,
+            "name": "Smoke single_choice 6c673df38d87",
+            "description": "Updated by HTTP smoke",
+            "type": "single_choice",
+            "category": "smoke-6c673df38d87",
+            "finished_at": "2026-11-28 09:45:34",
+            "time_spent": 0,
+            "total_correct": 1,
+            "total_questions": 1
+        },
+        {
+            "id": 17,
+            "name": "Smoke dropdown 6c673df38d87",
+            "description": null,
+            "type": "dropdown",
+            "category": "smoke-6c673df38d87",
+            "finished_at": "2026-11-28 09:45:34",
+            "time_spent": 0,
+            "total_correct": 1,
+            "total_questions": 1
+        },
+        {
+            "id": 18,
+            "name": "Smoke quiz 6c673df38d87",
+            "description": null,
+            "type": "quiz",
+            "category": "smoke-6c673df38d87",
+            "finished_at": "2026-11-28 09:45:34",
+            "time_spent": 0,
+            "total_correct": 1,
+            "total_questions": 1
+        },
+        {
+            "id": 19,
+            "name": "Smoke numeric 6c673df38d87",
+            "description": null,
+            "type": "numeric",
+            "category": "smoke-6c673df38d87",
+            "finished_at": "2026-11-28 09:45:34",
+            "time_spent": 0,
+            "total_correct": 1,
+            "total_questions": 1
+        },
+        {
+            "id": 20,
+            "name": "Smoke picture_choice 6c673df38d87",
+            "description": null,
+            "type": "picture_choice",
+            "category": "smoke-6c673df38d87",
+            "finished_at": "2026-11-28 09:45:34",
+            "time_spent": 0,
+            "total_correct": 1,
+            "total_questions": 1
+        }
+    ],
+    "pagination": {
+        "page": 1,
+        "per_page": 20,
+        "total": 5,
+        "last_page": 1
+    }
+}

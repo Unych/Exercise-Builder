@@ -1,0 +1,14 @@
+{
+    "message": "Session item finished",
+    "item": {
+        "id": 13,
+        "chain_session_id": 4,
+        "trainer_id": 16,
+        "started_at": "2026-11-28T09:45:34.000000Z",
+        "finished_at": "2026-11-28T09:45:34.000000Z",
+        "correct_answers": 1,
+        "total_answers": 1,
+        "time_spent": 0,
+        "is_completed": true
+    }
+}

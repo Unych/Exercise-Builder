@@ -8,13 +8,11 @@ class TrainerChainCollection extends ResourceCollection
 {
     protected array $userDataMap = [];
 
-    public function additional($data)
+    public function withUserDataMap(array $userDataMap): static
     {
-        if (isset($data['user_data_map']) && is_array($data['user_data_map'])) {
-            $this->userDataMap = $data['user_data_map'];
-        }
+        $this->userDataMap = $userDataMap;
 
-        return parent::additional($data);
+        return $this;
     }
 
     public function toArray($request)
@@ -25,9 +23,9 @@ class TrainerChainCollection extends ResourceCollection
                     ->withUserData($this->userDataMap[$chain->id] ?? []);
             }),
             'pagination' => [
-                'page'      => $this->currentPage(),
-                'per_page'  => $this->perPage(),
-                'total'     => $this->total(),
+                'page' => $this->currentPage(),
+                'per_page' => $this->perPage(),
+                'total' => $this->total(),
                 'last_page' => $this->lastPage(),
             ],
         ];

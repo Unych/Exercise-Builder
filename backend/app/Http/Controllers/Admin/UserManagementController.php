@@ -2,165 +2,131 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Http\Resources\Admin\UserCollection;
+use App\Http\Resources\UserResource;
+use App\Repositories\UserRepository;
+use App\Services\Admin\UserManagementService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use OpenApi\Attributes as OA;
 use Illuminate\Validation\Rule;
 
 class UserManagementController extends Controller
 {
-    #[OA\Get(
-        path: "/api/admin/users",
-        summary: "Admin: Get list of users",
-        description: "Returns a paginated list of users with optional filters. Admin only.",
-        tags: ["Admin Users"]
-    )]
-    #[OA\Security(['bearerAuth' => []])]
-    #[OA\Parameter(
-        name: "page",
-        in: "query",
-        required: false,
-        schema: new OA\Schema(type: "integer", minimum: 1)
-    )]
-    #[OA\Parameter(
-        name: "perPage",
-        in: "query",
-        required: false,
-        schema: new OA\Schema(type: "integer", minimum: 1, maximum: 100)
-    )]
-    #[OA\Parameter(
-        name: "search",
-        in: "query",
-        required: false,
-        description: "Search by name or email",
-        schema: new OA\Schema(type: "string")
-    )]
-    #[OA\Parameter(
-        name: "status",
-        in: "query",
-        required: false,
-        description: "active | inactive | blocked | all",
-        schema: new OA\Schema(type: "string", enum: ["active", "inactive", "blocked", "all"])
-    )]
-    #[OA\Parameter(
-        name: "role",
-        in: "query",
-        required: false,
-        description: "admin | student | all",
-        schema: new OA\Schema(type: "string", enum: ["admin", "student", "all"])
-    )]
-    #[OA\Response(response: 200, description: "Paginated list of users")]
-    #[OA\Response(response: 401, description: "Unauthorized")]
-    #[OA\Response(response: 403, description: "Forbidden — admin only")]
+    public function __construct(
+        private readonly UserRepository $userRepository,
+        private readonly UserManagementService $userManagementService,
+    ) {}
+
+    /**
+     * Admin: Get list of users
+     *
+     * Returns a paginated list of users with optional filters. Admin only.
+     *
+     * @group Admin Users
+     *
+     * @authenticated
+     *
+     * @queryParam page integer Minimum: 1. Example: 1
+     * @queryParam perPage integer No application maximum is enforced. Example: 10
+     * @queryParam search string Search by name or email Example: example
+     * @queryParam status string active | inactive | blocked | all Example: example
+     * @queryParam role string admin | student | all Example: example
+     *
+     * @responseFile 200 docs/responses/UserManagementController_index-200.json
+     *
+     * @response 401 {"message":"Unauthenticated."}
+     *
+     * @responseFile 403 docs/responses/UserManagementController_index-403.json
+     *
+     * @responseField data.blocked_by ?integer Blocking administrator ID.
+     * @responseField data.grade_range_id ?integer Grade range ID.
+     * @responseField from ?integer First item number, or null on an empty page.
+     * @responseField to ?integer Last item number, or null on an empty page.
+     */
     public function index(Request $request)
     {
-        $page = $request->input('page', 1);
         $perPage = $request->input('perPage', 10);
         $search = $request->input('search', '');
         $status = $request->input('status', 'all');
         $role = $request->input('role', 'all');
 
-        $query = User::query();
-
-        if (!empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
-            });
-        }
-
-        if ($status !== 'all') {
-            if ($status === 'active') {
-                $query->where('is_active', true)
-                      ->where('is_blocked', false);
-            } elseif ($status === 'inactive') {
-                $query->where('is_active', false);
-            } elseif ($status === 'blocked') {
-                $query->where('is_blocked', true);
-            }
-        }
-
-        if ($role !== 'all') {
-            $query->where('role', $role);
-        }
-
-        $query->orderBy('role', 'asc');
-        $query->orderBy('id', 'asc');
-        $users = $query->paginate($perPage);
+        $users = $this->userRepository->paginate($perPage, $search, $status, $role);
 
         foreach ($users as $user) {
-            $user->photo = $user->photo ? asset('storage/photos/' . $user->photo) : null;
+            $user->photo = $user->photo ? asset('storage/photos/'.$user->photo) : null;
         }
 
-        return response()->json($users);
+        return response()->json(new UserCollection($users));
     }
 
-    #[OA\Get(
-        path: "/api/admin/users/{id}",
-        summary: "Admin: Get user by ID",
-        tags: ["Admin Users"]
-    )]
-    #[OA\Security(['bearerAuth' => []])]
-    #[OA\Parameter(
-        name: "id",
-        in: "path",
-        required: true,
-        schema: new OA\Schema(type: "integer")
-    )]
-    #[OA\Response(response: 200, description: "User data")]
-    #[OA\Response(response: 404, description: "User not found")]
+    /**
+     * Admin: Get user by ID
+     *
+     * @group Admin Users
+     *
+     * @authenticated
+     *
+     * @urlParam id integer required  Example: 1
+     *
+     * @responseFile 200 docs/responses/UserManagementController_show-200.json
+     *
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 404 scenario="User not found"
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     *
+     * @responseField blocked_by ?integer Blocking administrator ID.
+     * @responseField grade_range_id ?integer Grade range ID.
+     */
     public function show($id)
     {
-        $user = User::findOrFail($id);
-        $user->photo = $user->photo ? asset('storage/photos/' . $user->photo) : null;
-        return response()->json($user);
+        $user = $this->userRepository->findOrFail($id);
+        $user->photo = $user->photo ? asset('storage/photos/'.$user->photo) : null;
+
+        return response()->json(new UserResource($user));
     }
 
-    #[OA\Put(
-        path: "/api/admin/users/{id}",
-        summary: "Admin: Update user",
-        tags: ["Admin Users"]
-    )]
-    #[OA\Security(['bearerAuth' => []])]
-    #[OA\Parameter(
-        name: "id",
-        required: true,
-        in: "path",
-        schema: new OA\Schema(type: "integer")
-    )]
-    #[OA\RequestBody(
-        required: true,
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(property: "name", type: "string"),
-                new OA\Property(property: "email", type: "string", format: "email"),
-                new OA\Property(property: "role", type: "string", enum: ["admin", "student"]),
-                new OA\Property(property: "is_active", type: "boolean"),
-                new OA\Property(property: "is_blocked", type: "boolean"),
-                new OA\Property(property: "block_reason", type: "string", nullable: true),
-                new OA\Property(property: "password", type: "string", nullable: true, minLength: 8),
-                new OA\Property(property: "birthday", type: "string", format: "date", nullable: true),
-                new OA\Property(property: "grade_range_id", type: "integer", nullable: true),
-            ]
-        )
-    )]
-    #[OA\Response(response: 200, description: "User updated successfully")]
-    #[OA\Response(response: 422, description: "Validation error")]
+    /**
+     * Admin: Update user
+     *
+     * @group Admin Users
+     *
+     * @authenticated
+     *
+     * @urlParam id integer required  Example: 1
+     *
+     * @bodyParam name string required  Example: example
+     * @bodyParam email string required  Example: example
+     * @bodyParam role string required Allowed: admin, student. Example: admin
+     * @bodyParam is_active boolean  Example: true
+     * @bodyParam is_blocked boolean  Example: true
+     * @bodyParam block_reason string May be null. Example: example
+     * @bodyParam password string May be null. Example: example
+     * @bodyParam birthday string May be null. Example: example
+     * @bodyParam grade_range_id integer May be null. Example: 1
+     *
+     * @responseFile 200 docs/responses/UserManagementController_update-200.json
+     *
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 422 scenario="Validation error; update returns errors only, block/activate/bulk-block return message and errors."
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     * @response 404 scenario="User not found; update validates before lookup, block/activate look up before validation."
+     *
+     * @responseField user.blocked_by ?integer Blocking administrator ID.
+     * @responseField user.grade_range_id ?integer Grade range ID.
+     */
     public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'name'           => 'required|string|max:255',
-            'email'          => 'required|string|email|max:255|unique:users,email,' . $id,
-            'role'           => 'required|in:admin,student',
-            'is_active'      => 'nullable|boolean',
-            'is_blocked'     => 'nullable|boolean',
-            'block_reason'   => 'nullable|string|max:500',
-            'password'       => 'nullable|string|min:8',
-            'birthday'       => 'nullable|date',
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,'.$id,
+            'role' => ['required', Rule::in(UserRole::cases())],
+            'is_active' => 'nullable|boolean',
+            'is_blocked' => 'nullable|boolean',
+            'block_reason' => 'nullable|string|max:500',
+            'password' => 'nullable|string|min:8',
+            'birthday' => 'nullable|date',
             'grade_range_id' => 'nullable|exists:grade_ranges,id',
         ]);
 
@@ -168,116 +134,66 @@ class UserManagementController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $user = User::findOrFail($id);
+        $user = $this->userRepository->findOrFail($id);
 
-        $previousRole         = $user->role;
-        $user->name           = $request->input('name');
-        $user->email          = $request->input('email');
-        $user->role           = $request->input('role');
-        $user->birthday       = $request->input('birthday');
-        $user->grade_range_id = $request->input('grade_range_id');
+        $this->userManagementService->update($user, $request->all());
 
-        if ($previousRole !== $user->role) {
-            Log::info('admin.user.role_change', [
-                'admin_id'  => auth()->id(),
-                'target_id' => $user->id,
-                'from'      => $previousRole,
-                'to'        => $user->role,
-            ]);
-        }
-
-        if ($request->has('is_active')) {
-            $user->is_active = (bool) $request->input('is_active');
-        }
-
-        if ($request->has('is_blocked')) {
-            $becameBlocked    = (bool) $request->input('is_blocked');
-            $user->is_blocked = $becameBlocked;
-
-            if ($becameBlocked) {
-                $user->block_reason = $request->input('block_reason');
-                $user->blocked_at   = $user->blocked_at ?? now();
-                $user->blocked_by   = $user->blocked_by ?? auth()->id();
-            } else {
-                $user->block_reason = null;
-                $user->blocked_at   = null;
-                $user->blocked_by   = null;
-            }
-        }
-
-        if ($request->filled('password')) {
-            $user->password = Hash::make($request->input('password'));
-        }
-
-        $user->save();
-
-        return response()->json(['message' => 'User updated successfully', 'user' => $user]);
+        return response()->json(['message' => 'User updated successfully', 'user' => new UserResource($user)]);
     }
 
-    #[OA\Delete(
-        path: "/api/admin/users/{id}",
-        summary: "Admin: Delete user",
-        tags: ["Admin Users"]
-    )]
-    #[OA\Security(['bearerAuth' => []])]
-    #[OA\Parameter(
-        name: "id",
-        in: "path",
-        required: true,
-        schema: new OA\Schema(type: "integer")
-    )]
-    #[OA\Response(response: 200, description: "User deleted")]
-    #[OA\Response(response: 403, description: "Cannot delete admin user")]
-    #[OA\Response(response: 404, description: "Not found")]
+    /**
+     * Admin: Delete user
+     *
+     * @group Admin Users
+     *
+     * @authenticated
+     *
+     * @urlParam id integer required  Example: 1
+     *
+     * @responseFile 200 docs/responses/UserManagementController_destroy-200.json
+     *
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     * @response 404 scenario="Not found"
+     */
     public function destroy($id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->userRepository->findOrFail($id);
 
-        if ($user->role === 'admin') {
-            return response()->json([
-                'message' => 'Cannot delete admin user'
-            ], 403);
+        if (! $this->userManagementService->delete($user)) {
+            return response()->json(['message' => 'Cannot delete admin user'], 403);
         }
 
-        Log::info('admin.user.delete', [
-            'admin_id'    => auth()->id(),
-            'target_id'   => $user->id,
-            'target_role' => $user->role,
-        ]);
-
-        $user->delete();
-
         return response()->json([
-            'message' => 'User successfully deleted'
+            'message' => 'User successfully deleted',
         ]);
     }
 
-    #[OA\Post(
-        path: "/api/admin/users/{id}/block",
-        summary: "Admin: Block or unblock user",
-        tags: ["Admin Users"]
-    )]
-    #[OA\Security(['bearerAuth' => []])]
-    #[OA\Parameter(
-        name: "id",
-        in: "path",
-        required: true,
-        schema: new OA\Schema(type: "integer")
-    )]
-    #[OA\RequestBody(
-        required: true,
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(property: "is_blocked", type: "boolean"),
-                new OA\Property(property: "reason", type: "string", nullable: true),
-            ]
-        )
-    )]
-    #[OA\Response(response: 200, description: "User updated")]
-    #[OA\Response(response: 422, description: "Validation error")]
-    public function toggleBlock(Request $request, $id)
+    /**
+     * Admin: Block or unblock user
+     *
+     * @group Admin Users
+     *
+     * @authenticated
+     *
+     * @urlParam id integer required  Example: 1
+     *
+     * @bodyParam is_blocked boolean required  Example: true
+     * @bodyParam reason string May be null. Example: example
+     *
+     * @responseFile 200 docs/responses/UserManagementController_toggleBlock-200.json
+     *
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 422 scenario="Validation error; update returns errors only, block/activate/bulk-block return message and errors."
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     * @response 404 scenario="User not found; update validates before lookup, block/activate look up before validation."
+     *
+     * @responseField user.blocked_by ?integer Blocking administrator ID.
+     * @responseField user.grade_range_id ?integer Grade range ID.
+     */
+    public function setBlocked(Request $request, $id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->userRepository->findOrFail($id);
 
         $validator = Validator::make($request->all(), [
             'is_blocked' => ['required', 'boolean'],
@@ -287,79 +203,45 @@ class UserManagementController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'message' => 'Validation failed',
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 422);
         }
 
         $isBlocked = $request->input('is_blocked');
-
-        $user->is_blocked = $isBlocked;
-
-        if ($isBlocked) {
-            $user->block_reason = $request->input('reason');
-            $user->blocked_at = now();
-            $user->blocked_by = auth()->id();
-        } else {
-            $user->block_reason = null;
-            $user->blocked_at = null;
-            $user->blocked_by = null;
-        }
-
-        $user->save();
-
-        Log::info($isBlocked ? 'admin.user.block' : 'admin.user.unblock', [
-            'admin_id'  => auth()->id(),
-            'target_id' => $user->id,
-            'reason'    => $isBlocked ? $request->input('reason') : null,
-        ]);
+        $this->userManagementService->setBlocked($user, $request->all());
 
         return response()->json([
             'message' => $isBlocked ? 'User has been blocked' : 'User has been unblocked',
-            'user' => $user
+            'user' => new UserResource($user),
         ]);
     }
 
-    #[OA\Post(
-        path: "/api/admin/users/{id}/activate",
-        summary: "Admin: Activate or deactivate user",
-        description: "Allows an administrator to activate or deactivate a user account.",
-        tags: ["Admin Users"]
-    )]
-    #[OA\Security(['bearerAuth' => []])]
-    #[OA\Parameter(
-        name: "id",
-        in: "path",
-        required: true,
-        schema: new OA\Schema(type: "integer"),
-        description: "User ID"
-    )]
-    #[OA\RequestBody(
-        required: true,
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(
-                    property: "is_active",
-                    type: "boolean",
-                    description: "Set true to activate, false to deactivate"
-                ),
-            ]
-        )
-    )]
-    #[OA\Response(
-        response: 200,
-        description: "User activation status updated",
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(property: "message", type: "string"),
-                new OA\Property(property: "user", type: "object"),
-            ]
-        )
-    )]
-    #[OA\Response(response: 422, description: "Validation error")]
-    #[OA\Response(response: 404, description: "User not found")]
-    public function toggleActive(Request $request, $id)
+    /**
+     * Admin: Activate or deactivate user
+     *
+     * Allows an administrator to activate or deactivate a user account.
+     *
+     * @group Admin Users
+     *
+     * @authenticated
+     *
+     * @urlParam id integer required User ID Example: 1
+     *
+     * @bodyParam is_active boolean required Set true to activate, false to deactivate Example: true
+     *
+     * @responseFile 200 docs/responses/UserManagementController_toggleActive-200.json
+     *
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 422 scenario="Validation error; update returns errors only, block/activate/bulk-block return message and errors."
+     * @response 404 scenario="User not found; update validates before lookup, block/activate look up before validation."
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     *
+     * @responseField user.blocked_by ?integer Blocking administrator ID.
+     * @responseField user.grade_range_id ?integer Grade range ID.
+     */
+    public function setActive(Request $request, $id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->userRepository->findOrFail($id);
 
         $validator = Validator::make($request->all(), [
             'is_active' => ['required', 'boolean'],
@@ -368,44 +250,34 @@ class UserManagementController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'message' => 'Validation failed',
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 422);
         }
 
-        $user->is_active = $request->input('is_active');
-        $user->save();
-
-        Log::info($user->is_active ? 'admin.user.activate' : 'admin.user.deactivate', [
-            'admin_id'  => auth()->id(),
-            'target_id' => $user->id,
-        ]);
+        $this->userManagementService->setActive($user, $request->all());
 
         return response()->json([
             'message' => $user->is_active ? 'User has been activated' : 'User has been deactivated',
-            'user' => $user
+            'user' => new UserResource($user),
         ]);
     }
 
-    #[OA\Post(
-        path: "/api/admin/users/bulk-block",
-        summary: "Admin: Bulk block users",
-        tags: ["Admin Users"]
-    )]
-    #[OA\Security(['bearerAuth' => []])]
-    #[OA\RequestBody(
-        required: true,
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(
-                    property: "user_ids",
-                    type: "array",
-                    items: new OA\Items(type: "integer")
-                ),
-                new OA\Property(property: "reason", type: "string", nullable: true)
-            ]
-        )
-    )]
-    #[OA\Response(response: 200, description: "Users blocked")]
+    /**
+     * Admin: Bulk block users
+     *
+     * @group Admin Users
+     *
+     * @authenticated
+     *
+     * @bodyParam user_ids integer[] required  Example: [1]
+     * @bodyParam reason string May be null. Example: example
+     *
+     * @responseFile 200 docs/responses/UserManagementController_bulkBlock-200.json
+     *
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     * @response 422 scenario="Validation error; update returns errors only, block/activate/bulk-block return message and errors."
+     */
     public function bulkBlock(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -417,33 +289,15 @@ class UserManagementController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'message' => 'Validation failed',
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 422);
         }
 
-        $userIds = $request->input('user_ids');
-        $reason = $request->input('reason');
-        $now = now();
-        $authId = auth()->id();
-
-        $affectedRows = User::whereIn('id', $userIds)
-            ->update([
-                'is_blocked' => true,
-                'block_reason' => $reason,
-                'blocked_at' => $now,
-                'blocked_by' => $authId
-            ]);
-
-        Log::info('admin.user.bulk_block', [
-            'admin_id'      => $authId,
-            'target_ids'    => $userIds,
-            'affected_rows' => $affectedRows,
-            'reason'        => $reason,
-        ]);
+        $affectedRows = $this->userManagementService->blockMany($request->all());
 
         return response()->json([
             'message' => "{$affectedRows} users have been blocked",
-            'blocked_count' => $affectedRows
+            'blocked_count' => $affectedRows,
         ]);
     }
 }

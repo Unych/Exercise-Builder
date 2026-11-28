@@ -4,20 +4,16 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/** Query parameters. */
 class TrainerListRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [
             'category' => ['nullable', 'string'],
-            'type'     => ['nullable', 'string'],
-            'active'   => ['nullable', 'boolean'],
-            'limit'    => ['nullable', 'integer', 'min:1', 'max:200'],
+            'type' => ['nullable', 'string'],
+            'active' => ['nullable', 'boolean'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:200'],
         ];
     }
 
@@ -26,11 +22,11 @@ class TrainerListRequest extends FormRequest
         return array_filter($this->only([
             'category',
             'type',
-            'active'
+            'active',
         ]));
     }
 
-    public function limit(): int
+    public function perPage(): int
     {
         return $this->input('limit', 20);
     }

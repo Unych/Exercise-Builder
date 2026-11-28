@@ -1,0 +1,3209 @@
+{
+    "variable": [
+        {
+            "id": "baseUrl",
+            "key": "baseUrl",
+            "type": "string",
+            "name": "string",
+            "value": "http:\/\/localhost:8091"
+        }
+    ],
+    "info": {
+        "name": "Exercise Builder API",
+        "_postman_id": "ba92afaf-4033-4a5f-bb98-51d92a4979d8",
+        "description": "\u0422\u0440\u0435\u043d\u0430\u0436\u0451\u0440\u044b, \u0443\u0447\u0435\u0431\u043d\u044b\u0435 \u0446\u0435\u043f\u043e\u0447\u043a\u0438, \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u0438 \u0430\u0434\u043c\u0438\u043d\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435.",
+        "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
+    },
+    "item": [
+        {
+            "name": "Admin Media",
+            "description": "",
+            "item": [
+                {
+                    "name": "Admin: Upload media file",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/media\/upload",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/media\/upload"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "multipart\/form-data"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "file",
+                                    "src": [],
+                                    "type": "file"
+                                }
+                            ]
+                        },
+                        "description": "Uploads an image, audio, or video file to the server. Admin only."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\n    \"url\": \"http:\/\/nginx\/storage\/media\/ivXI9juJS3Oeuny0QXxRbcSbuY7ahAayrzTybf1g.png\",\n    \"path\": \"media\/ivXI9juJS3Oeuny0QXxRbcSbuY7ahAayrzTybf1g.png\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Delete media file",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/media\/delete",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/media\/delete"
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"path\":\"media\\\/.O6\"}"
+                        },
+                        "description": "Missing files also return 200. Paths must match the existing public-storage path validation."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"File removed successfully\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Invalid path"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Admin Recommendations",
+            "description": "",
+            "item": [
+                {
+                    "name": "Admin: List recommendations",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/recommendations",
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Minimum: 1.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/admin\/recommendations?page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns paginated list of all recommendations. Admin only."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"text\": \"\u0414\u0435\u043b\u0430\u0439\u0442\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u044f \u043f\u043e\u0441\u0442\u0435\u043f\u0435\u043d\u043d\u043e, \u043d\u0435 \u0442\u043e\u0440\u043e\u043f\u044f\u0441\u044c.\",\n            \"image\": null\n        },\n        {\n            \"id\": 2,\n            \"text\": \"\u041f\u0435\u0440\u0435\u0434 \u043d\u0430\u0447\u0430\u043b\u043e\u043c \u0442\u0440\u0435\u043d\u0438\u0440\u043e\u0432\u043a\u0438 \u0441\u0434\u0435\u043b\u0430\u0439\u0442\u0435 \u043a\u043e\u0440\u043e\u0442\u043a\u0443\u044e \u0440\u0430\u0437\u043c\u0438\u043d\u043a\u0443 \u0434\u043b\u044f \u0443\u043c\u0430.\",\n            \"image\": null\n        },\n        {\n            \"id\": 3,\n            \"text\": \"\u0415\u0441\u043b\u0438 \u0437\u0430\u0434\u0430\u043d\u0438\u0435 \u043a\u0430\u0436\u0435\u0442\u0441\u044f \u0441\u043b\u043e\u0436\u043d\u044b\u043c \u2014 \u0441\u0434\u0435\u043b\u0430\u0439\u0442\u0435 \u043f\u0430\u0443\u0437\u0443 \u0438 \u0432\u0435\u0440\u043d\u0438\u0442\u0435\u0441\u044c \u043f\u043e\u0437\u0436\u0435.\",\n            \"image\": null\n        },\n        {\n            \"id\": 4,\n            \"text\": \"\u041f\u043e\u0432\u0442\u043e\u0440\u044f\u0439\u0442\u0435 \u0442\u0440\u0435\u043d\u0438\u0440\u043e\u0432\u043a\u0438 \u0435\u0436\u0435\u0434\u043d\u0435\u0432\u043d\u043e \u0434\u043b\u044f \u043b\u0443\u0447\u0448\u0435\u0433\u043e \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0430.\",\n            \"image\": null\n        },\n        {\n            \"id\": 5,\n            \"text\": \"\u0421\u043b\u0435\u0434\u0438\u0442\u0435 \u0437\u0430 \u0432\u0440\u0435\u043c\u0435\u043d\u0435\u043c \u0438 \u043d\u0435 \u043f\u044b\u0442\u0430\u0439\u0442\u0435\u0441\u044c \u0432\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u044c \u0432\u0441\u0451 \u0441\u0440\u0430\u0437\u0443.\",\n            \"image\": null\n        },\n        {\n            \"id\": 8,\n            \"text\": \"Smoke advice\",\n            \"image\": null\n        }\n    ],\n    \"pagination\": {\n        \"page\": 1,\n        \"per_page\": 20,\n        \"total\": 6,\n        \"last_page\": 1\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Get recommendation by ID",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/recommendations\/:recommendation",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/recommendations\/:recommendation",
+                            "variable": [
+                                {
+                                    "id": "recommendation",
+                                    "key": "recommendation",
+                                    "value": 1,
+                                    "description": "Recommendation ID"
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"id\": 8,\n    \"text\": \"Smoke advice\",\n    \"image\": null\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Create recommendation",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/recommendations",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/recommendations"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"text\":\"architecto\",\"image\":\"architecto\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"text\": \"Smoke advice\",\n        \"image\": null\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Update recommendation",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/recommendations\/:recommendation",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/recommendations\/:recommendation",
+                            "variable": [
+                                {
+                                    "id": "recommendation",
+                                    "key": "recommendation",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"text\":\"architecto\",\"image\":\"architecto\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"text\": \"Smoke advice updated\",\n        \"image\": null\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Not found"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Delete recommendation",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/recommendations\/:recommendation",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/recommendations\/:recommendation",
+                            "variable": [
+                                {
+                                    "id": "recommendation",
+                                    "key": "recommendation",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"Deleted\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Not found"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Admin Statistics",
+            "description": "",
+            "item": [
+                {
+                    "name": "Get trainer chains statistics",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/statistics\/trainer-chains",
+                            "query": [
+                                {
+                                    "key": "limit",
+                                    "value": "10",
+                                    "description": "Pagination limit Minimum: 1. Maximum: 50.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Minimum: 1.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/admin\/statistics\/trainer-chains?limit=10&page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "No date, user or chain filters are applied. API duration is seconds; export duration is minutes."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"chain_id\": 6,\n            \"finished_at\": \"2026-11-28\",\n            \"student_name\": \"HTTP smoke edited\",\n            \"chain_name\": \"Smoke chain 6c673df38d87 updated\",\n            \"grade_range\": \"1-4 \u043a\u043b\u0430\u0441\u0441\",\n            \"total_time\": 0,\n            \"trainers\": [\n                {\n                    \"trainer_id\": 16,\n                    \"trainer_name\": \"Smoke single_choice 6c673df38d87\",\n                    \"trainer_type\": \"single_choice\",\n                    \"trainer_category\": \"smoke-6c673df38d87\",\n                    \"total_correct\": 1,\n                    \"total_questions\": 1,\n                    \"time_spent\": 0\n                },\n                {\n                    \"trainer_id\": 17,\n                    \"trainer_name\": \"Smoke dropdown 6c673df38d87\",\n                    \"trainer_type\": \"dropdown\",\n                    \"trainer_category\": \"smoke-6c673df38d87\",\n                    \"total_correct\": 1,\n                    \"total_questions\": 1,\n                    \"time_spent\": 0\n                },\n                {\n                    \"trainer_id\": 18,\n                    \"trainer_name\": \"Smoke quiz 6c673df38d87\",\n                    \"trainer_type\": \"quiz\",\n                    \"trainer_category\": \"smoke-6c673df38d87\",\n                    \"total_correct\": 1,\n                    \"total_questions\": 1,\n                    \"time_spent\": 0\n                },\n                {\n                    \"trainer_id\": 19,\n                    \"trainer_name\": \"Smoke numeric 6c673df38d87\",\n                    \"trainer_type\": \"numeric\",\n                    \"trainer_category\": \"smoke-6c673df38d87\",\n                    \"total_correct\": 1,\n                    \"total_questions\": 1,\n                    \"time_spent\": 0\n                },\n                {\n                    \"trainer_id\": 20,\n                    \"trainer_name\": \"Smoke picture_choice 6c673df38d87\",\n                    \"trainer_type\": \"picture_choice\",\n                    \"trainer_category\": \"smoke-6c673df38d87\",\n                    \"total_correct\": 1,\n                    \"total_questions\": 1,\n                    \"time_spent\": 0\n                }\n            ]\n        },\n        {\n            \"chain_id\": 1,\n            \"finished_at\": \"2025-12-20\",\n            \"student_name\": \"Student\",\n            \"chain_name\": \"\u041b\u043e\u0433\u0438\u043a\u0430 \u0438 \u0432\u043d\u0438\u043c\u0430\u043d\u0438\u0435 (\u0431\u0430\u0437\u043e\u0432\u044b\u0439)\",\n            \"grade_range\": \"1-4 \u043a\u043b\u0430\u0441\u0441\",\n            \"total_time\": 120,\n            \"trainers\": [\n                {\n                    \"trainer_id\": 1,\n                    \"trainer_name\": \"Single Choice -  \u0422\u0435\u0441\u0442 \u0441 \u0435\u0434\u0438\u043d\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u043c \u0432\u044b\u0431\u043e\u0440\u043e\u043c\",\n                    \"trainer_type\": \"single_choice\",\n                    \"trainer_category\": \"conceptual_thinking\",\n                    \"total_correct\": 1,\n                    \"total_questions\": 1,\n                    \"time_spent\": 60\n                },\n                {\n                    \"trainer_id\": 2,\n                    \"trainer_name\": \"Dropdown \u2014 \u041b\u0438\u0441\u0430 (\u041f\u043e\u043b\u043d\u044b\u0439 \u0442\u0435\u043a\u0441\u0442)\",\n                    \"trainer_type\": \"dropdown\",\n                    \"trainer_category\": \"logical_thinking\",\n                    \"total_correct\": 5,\n                    \"total_questions\": 6,\n                    \"time_spent\": 60\n                }\n            ]\n        }\n    ],\n    \"pagination\": {\n        \"page\": 1,\n        \"per_page\": 10,\n        \"total\": 2,\n        \"last_page\": 1\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Invalid limit (1\u201350)"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Export trainer chains statistics",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/statistics\/trainer-chains\/export",
+                            "query": [
+                                {
+                                    "key": "format",
+                                    "value": "csv",
+                                    "description": "Export file format Allowed: csv, excel.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/admin\/statistics\/trainer-chains\/export?format=csv"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "No date, user or chain filters are applied. API duration is seconds; export duration is minutes."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "<<binary>> CSV or XLSX download",
+                            "name": "CSV or XLSX download"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Admin Trainer Chains",
+            "description": "",
+            "item": [
+                {
+                    "name": "Admin: List trainer chains",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/trainer-chains",
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Minimum: 1.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/admin\/trainer-chains?page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "20 records per page; grade and limit are not applied."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": 6,\n            \"name\": \"Smoke chain 6c673df38d87\",\n            \"trainers\": [\n                16,\n                17,\n                18,\n                19,\n                20\n            ],\n            \"recommendation_ids\": [\n                [\n                    8\n                ],\n                [\n                    8\n                ],\n                [\n                    8\n                ]\n            ],\n            \"grade_range\": \"1-4 \u043a\u043b\u0430\u0441\u0441\",\n            \"is_active\": true,\n            \"created_at\": \"2026-11-28T09:45:34.000000Z\"\n        },\n        {\n            \"id\": 3,\n            \"name\": \"\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430 \u043a \u044d\u043a\u0437\u0430\u043c\u0435\u043d\u0430\u043c\",\n            \"trainers\": [\n                1,\n                3\n            ],\n            \"recommendation_ids\": [\n                [\n                    1,\n                    2\n                ],\n                [\n                    3,\n                    4\n                ],\n                [\n                    5,\n                    1\n                ]\n            ],\n            \"grade_range\": \"10-11 \u043a\u043b\u0430\u0441\u0441\",\n            \"is_active\": false,\n            \"created_at\": \"2026-11-28T08:25:59.000000Z\"\n        },\n        {\n            \"id\": 2,\n            \"name\": \"\u0420\u0430\u0437\u0432\u0438\u0442\u0438\u0435 \u043c\u044b\u0448\u043b\u0435\u043d\u0438\u044f (\u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043d\u043d\u044b\u0439)\",\n            \"trainers\": [\n                2,\n                3\n            ],\n            \"recommendation_ids\": [\n                [\n                    5,\n                    4\n                ],\n                [\n                    3,\n                    2\n                ],\n                [\n                    1,\n                    5\n                ]\n            ],\n            \"grade_range\": \"5-9 \u043a\u043b\u0430\u0441\u0441\",\n            \"is_active\": true,\n            \"created_at\": \"2026-11-28T08:25:58.000000Z\"\n        },\n        {\n            \"id\": 1,\n            \"name\": \"\u041b\u043e\u0433\u0438\u043a\u0430 \u0438 \u0432\u043d\u0438\u043c\u0430\u043d\u0438\u0435 (\u0431\u0430\u0437\u043e\u0432\u044b\u0439)\",\n            \"trainers\": [\n                1,\n                2\n            ],\n            \"recommendation_ids\": [\n                [\n                    1,\n                    2\n                ],\n                [\n                    3,\n                    4\n                ],\n                [\n                    5,\n                    1\n                ]\n            ],\n            \"grade_range\": \"1-4 \u043a\u043b\u0430\u0441\u0441\",\n            \"is_active\": true,\n            \"created_at\": \"2026-11-28T08:25:58.000000Z\"\n        }\n    ],\n    \"pagination\": {\n        \"page\": 1,\n        \"per_page\": 20,\n        \"total\": 4,\n        \"last_page\": 1\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Get trainer chain details",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/trainer-chains\/:trainerChain",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/trainer-chains\/:trainerChain",
+                            "variable": [
+                                {
+                                    "id": "trainerChain",
+                                    "key": "trainerChain",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"id\": 6,\n    \"name\": \"Smoke chain 6c673df38d87\",\n    \"trainers\": [\n        16,\n        17,\n        18,\n        19,\n        20\n    ],\n    \"recommendation_ids\": [\n        [\n            8\n        ],\n        [\n            8\n        ],\n        [\n            8\n        ]\n    ],\n    \"grade_range\": \"1-4 \u043a\u043b\u0430\u0441\u0441\",\n    \"is_active\": true,\n    \"created_at\": \"2026-11-28T09:45:34.000000Z\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Create trainer chain",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/trainer-chains",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/trainer-chains"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"b\",\"trainers\":[1],\"grade_range_id\":16,\"recommendation_ids\":{\"1\":[1],\"2\":[2],\"3\":[3]},\"is_active\":true}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\n    \"id\": 6,\n    \"name\": \"Smoke chain 6c673df38d87\",\n    \"trainers\": [\n        16,\n        17,\n        18,\n        19,\n        20\n    ],\n    \"recommendation_ids\": [\n        [\n            8\n        ],\n        [\n            8\n        ],\n        [\n            8\n        ]\n    ],\n    \"grade_range\": \"1-4 \u043a\u043b\u0430\u0441\u0441\",\n    \"is_active\": true,\n    \"created_at\": \"2026-11-28T09:45:34.000000Z\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Update trainer chain",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/trainer-chains\/:trainerChain",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/trainer-chains\/:trainerChain",
+                            "variable": [
+                                {
+                                    "id": "trainerChain",
+                                    "key": "trainerChain",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"b\",\"trainers\":[1],\"grade_range_id\":16,\"recommendation_ids\":{\"1\":[1],\"2\":[2],\"3\":[3]},\"is_active\":true}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"id\": 6,\n    \"name\": \"Smoke chain 6c673df38d87 updated\",\n    \"trainers\": [\n        16,\n        17,\n        18,\n        19,\n        20\n    ],\n    \"recommendation_ids\": [\n        [\n            8\n        ],\n        [\n            8\n        ],\n        [\n            8\n        ]\n    ],\n    \"grade_range\": \"1-4 \u043a\u043b\u0430\u0441\u0441\",\n    \"is_active\": true,\n    \"created_at\": \"2026-11-28T09:45:34.000000Z\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Route-bound model not found"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Delete trainer chain",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/trainer-chains\/:trainerChain",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/trainer-chains\/:trainerChain",
+                            "variable": [
+                                {
+                                    "id": "trainerChain",
+                                    "key": "trainerChain",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"Trainer chain deleted successfully\",\n    \"id\": 6\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Route-bound model not found"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Admin Trainers",
+            "description": "",
+            "item": [
+                {
+                    "name": "Admin: List trainers",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/trainers",
+                            "query": [
+                                {
+                                    "key": "category",
+                                    "value": "example",
+                                    "description": "",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "type",
+                                    "value": "example",
+                                    "description": "",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "active",
+                                    "value": "0",
+                                    "description": "Use 1 or 0. Existing behavior: 0 is removed by the filter parser, so no active filter is applied. Allowed: 0, 1.",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20",
+                                    "description": "Minimum: 1. Maximum: 200.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Minimum: 1.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/admin\/trainers?category=example&type=example&active=0&limit=20&page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns paginated list of trainers. Admin only."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": 20,\n            \"name\": \"Smoke picture_choice 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"picture_choice\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"instructions\": null,\n            \"is_active\": true,\n            \"icon\": null,\n            \"image\": null,\n            \"video\": null,\n            \"audio\": null,\n            \"timer\": false,\n            \"mechanic_config\": {\n                \"elements\": [\n                    {\n                        \"is_correct\": true\n                    }\n                ]\n            },\n            \"created_at\": \"2026-11-28T09:45:33.000000Z\"\n        },\n        {\n            \"id\": 19,\n            \"name\": \"Smoke numeric 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"numeric\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"instructions\": null,\n            \"is_active\": true,\n            \"icon\": null,\n            \"image\": null,\n            \"video\": null,\n            \"audio\": null,\n            \"timer\": false,\n            \"mechanic_config\": {\n                \"correct_answer\": 3\n            },\n            \"created_at\": \"2026-11-28T09:45:33.000000Z\"\n        },\n        {\n            \"id\": 18,\n            \"name\": \"Smoke quiz 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"quiz\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"instructions\": null,\n            \"is_active\": true,\n            \"icon\": null,\n            \"image\": null,\n            \"video\": null,\n            \"audio\": null,\n            \"timer\": false,\n            \"mechanic_config\": {\n                \"parsed_blocks\": [\n                    {\n                        \"correct\": \"A\",\n                        \"options\": [\n                            \"A\",\n                            \"B\"\n                        ]\n                    }\n                ]\n            },\n            \"created_at\": \"2026-11-28T09:45:33.000000Z\"\n        },\n        {\n            \"id\": 17,\n            \"name\": \"Smoke dropdown 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"dropdown\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"instructions\": null,\n            \"is_active\": true,\n            \"icon\": null,\n            \"image\": null,\n            \"video\": null,\n            \"audio\": null,\n            \"timer\": false,\n            \"mechanic_config\": {\n                \"parsed_blocks\": [\n                    {\n                        \"correct\": \"A\",\n                        \"options\": [\n                            \"A\",\n                            \"B\"\n                        ]\n                    }\n                ]\n            },\n            \"created_at\": \"2026-11-28T09:45:33.000000Z\"\n        },\n        {\n            \"id\": 16,\n            \"name\": \"Smoke single_choice 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"single_choice\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"instructions\": null,\n            \"is_active\": true,\n            \"icon\": null,\n            \"image\": null,\n            \"video\": null,\n            \"audio\": null,\n            \"timer\": false,\n            \"mechanic_config\": {\n                \"options\": [\n                    {\n                        \"label\": \"Yes\",\n                        \"is_correct\": true\n                    }\n                ],\n                \"feedback\": {\n                    \"correct\": \"OK\",\n                    \"incorrect\": \"No\"\n                }\n            },\n            \"created_at\": \"2026-11-28T09:45:33.000000Z\"\n        }\n    ],\n    \"pagination\": {\n        \"page\": 1,\n        \"per_page\": 20,\n        \"total\": 5,\n        \"last_page\": 1\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Invalid filters or pagination"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Get trainer",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/trainers\/:trainer",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/trainers\/:trainer",
+                            "variable": [
+                                {
+                                    "id": "trainer",
+                                    "key": "trainer",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"id\": 16,\n    \"name\": \"Smoke single_choice 6c673df38d87\",\n    \"description\": null,\n    \"type\": \"single_choice\",\n    \"category\": \"smoke-6c673df38d87\",\n    \"instructions\": null,\n    \"is_active\": true,\n    \"icon\": null,\n    \"image\": null,\n    \"video\": null,\n    \"audio\": null,\n    \"timer\": false,\n    \"mechanic_config\": {\n        \"options\": [\n            {\n                \"label\": \"Yes\",\n                \"is_correct\": true\n            }\n        ],\n        \"feedback\": {\n            \"correct\": \"OK\",\n            \"incorrect\": \"No\"\n        }\n    },\n    \"created_at\": \"2026-11-28T09:45:33.000000Z\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Route-bound trainer not found"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Create trainer",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/trainers",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/trainers"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"b\",\"description\":\"Eius et animi quos velit et.\",\"type\":\"numeric\",\"category\":\"architecto\",\"instructions\":\"architecto\",\"is_active\":true,\"timer\":false,\"icon\":\"architecto\",\"image\":\"architecto\",\"video\":\"architecto\",\"audio\":\"architecto\",\"mechanic_config\":{\"correct_answer\":42}}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\n    \"data\": {\n        \"id\": 16,\n        \"name\": \"Smoke single_choice 6c673df38d87\",\n        \"description\": null,\n        \"type\": \"single_choice\",\n        \"category\": \"smoke-6c673df38d87\",\n        \"instructions\": null,\n        \"is_active\": true,\n        \"icon\": null,\n        \"image\": null,\n        \"video\": null,\n        \"audio\": null,\n        \"timer\": null,\n        \"mechanic_config\": {\n            \"options\": [\n                {\n                    \"label\": \"Yes\",\n                    \"is_correct\": true\n                }\n            ],\n            \"feedback\": {\n                \"correct\": \"OK\",\n                \"incorrect\": \"No\"\n            }\n        },\n        \"created_at\": \"2026-11-28T09:45:33.000000Z\"\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Update trainer",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/trainers\/:trainer",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/trainers\/:trainer",
+                            "variable": [
+                                {
+                                    "id": "trainer",
+                                    "key": "trainer",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"b\",\"description\":\"Eius et animi quos velit et.\",\"type\":\"numeric\",\"category\":\"architecto\",\"instructions\":\"architecto\",\"is_active\":true,\"timer\":false,\"icon\":\"architecto\",\"image\":\"architecto\",\"video\":\"architecto\",\"audio\":\"architecto\",\"mechanic_config\":{\"correct_answer\":42}}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": 16,\n        \"name\": \"Smoke single_choice 6c673df38d87\",\n        \"description\": \"Updated by HTTP smoke\",\n        \"type\": \"single_choice\",\n        \"category\": \"smoke-6c673df38d87\",\n        \"instructions\": null,\n        \"is_active\": true,\n        \"icon\": null,\n        \"image\": null,\n        \"video\": null,\n        \"audio\": null,\n        \"timer\": false,\n        \"mechanic_config\": {\n            \"options\": [\n                {\n                    \"label\": \"Yes\",\n                    \"is_correct\": true\n                }\n            ],\n            \"feedback\": {\n                \"correct\": \"OK\",\n                \"incorrect\": \"No\"\n            }\n        },\n        \"created_at\": \"2026-11-28T09:45:33.000000Z\"\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Route-bound model not found"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Delete trainer",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/trainers\/:trainer",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/trainers\/:trainer",
+                            "variable": [
+                                {
+                                    "id": "trainer",
+                                    "key": "trainer",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"Deleted\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Route-bound model not found"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Referenced by session items"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Toggle trainer active status",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/trainers\/:trainer\/toggle",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/trainers\/:trainer\/toggle",
+                            "variable": [
+                                {
+                                    "id": "trainer",
+                                    "key": "trainer",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"\u0422\u0440\u0435\u043d\u0430\u0436\u0435\u0440 \u0443\u0441\u043f\u0435\u0448\u043d\u043e \u0434\u0435\u0430\u043a\u0442\u0438\u0432\u0438\u0440\u043e\u0432\u0430\u043d\",\n    \"is_active\": false\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Trainer not found"
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Trainer usage statistics",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/trainers\/:trainer\/stats",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/trainers\/:trainer\/stats",
+                            "variable": [
+                                {
+                                    "id": "trainer",
+                                    "key": "trainer",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"user_stats\": [\n        {\n            \"user_id\": 13,\n            \"user_name\": \"HTTP smoke edited\",\n            \"sessions_count\": 1,\n            \"best_score\": 1,\n            \"average_score\": 1,\n            \"last_session_date\": \"2026-11-28 09:45:34\"\n        }\n    ]\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Trainer not found"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Admin Users",
+            "description": "",
+            "item": [
+                {
+                    "name": "Admin: Get list of users",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/users",
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Minimum: 1.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "perPage",
+                                    "value": "10",
+                                    "description": "No application maximum is enforced.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "search",
+                                    "value": "example",
+                                    "description": "Search by name or email",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "example",
+                                    "description": "active | inactive | blocked | all",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "role",
+                                    "value": "example",
+                                    "description": "admin | student | all",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/admin\/users?page=1&perPage=10&search=example&status=example&role=example"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns a paginated list of users with optional filters. Admin only."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"current_page\": 1,\n    \"data\": [\n        {\n            \"id\": 13,\n            \"name\": \"HTTP smoke\",\n            \"email\": \"smoke-6c673df38d87@example.test\",\n            \"email_verified_at\": null,\n            \"photo\": null,\n            \"role\": \"student\",\n            \"is_active\": true,\n            \"is_blocked\": false,\n            \"block_reason\": null,\n            \"blocked_at\": null,\n            \"blocked_by\": null,\n            \"birthday\": null,\n            \"grade_range_id\": 1,\n            \"created_at\": \"2026-11-28T09:45:33.000000Z\",\n            \"updated_at\": \"2026-11-28T09:45:33.000000Z\",\n            \"last_login_at\": null\n        }\n    ],\n    \"first_page_url\": \"http:\/\/nginx\/api\/admin\/users?page=1\",\n    \"from\": 1,\n    \"last_page\": 1,\n    \"last_page_url\": \"http:\/\/nginx\/api\/admin\/users?page=1\",\n    \"links\": [\n        {\n            \"url\": null,\n            \"label\": \"&laquo; Previous\",\n            \"active\": false\n        },\n        {\n            \"url\": \"http:\/\/nginx\/api\/admin\/users?page=1\",\n            \"label\": \"1\",\n            \"active\": true\n        },\n        {\n            \"url\": null,\n            \"label\": \"Next &raquo;\",\n            \"active\": false\n        }\n    ],\n    \"next_page_url\": null,\n    \"path\": \"http:\/\/nginx\/api\/admin\/users\",\n    \"per_page\": 10,\n    \"prev_page_url\": null,\n    \"to\": 1,\n    \"total\": 1\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\n    \"message\": \"Forbidden\"\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Get user by ID",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/users\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/users\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"id\": 13,\n    \"name\": \"HTTP smoke\",\n    \"email\": \"smoke-6c673df38d87@example.test\",\n    \"email_verified_at\": null,\n    \"photo\": null,\n    \"role\": \"student\",\n    \"is_active\": true,\n    \"is_blocked\": false,\n    \"block_reason\": null,\n    \"blocked_at\": null,\n    \"blocked_by\": null,\n    \"birthday\": null,\n    \"grade_range_id\": 1,\n    \"created_at\": \"2026-11-28T09:45:33.000000Z\",\n    \"updated_at\": \"2026-11-28T09:45:33.000000Z\",\n    \"last_login_at\": null\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "User not found"
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Update user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/users\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/users\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"example\",\"email\":\"example\",\"role\":\"admin\",\"is_active\":true,\"is_blocked\":true,\"block_reason\":\"example\",\"password\":\"example\",\"birthday\":\"example\",\"grade_range_id\":1}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"User updated successfully\",\n    \"user\": {\n        \"id\": 13,\n        \"name\": \"HTTP smoke managed\",\n        \"email\": \"smoke-6c673df38d87@example.test\",\n        \"email_verified_at\": null,\n        \"photo\": null,\n        \"role\": \"student\",\n        \"is_active\": true,\n        \"is_blocked\": false,\n        \"block_reason\": null,\n        \"blocked_at\": null,\n        \"blocked_by\": null,\n        \"birthday\": null,\n        \"grade_range_id\": null,\n        \"created_at\": \"2026-11-28T09:45:33.000000Z\",\n        \"updated_at\": \"2026-11-28T09:45:33.000000Z\",\n        \"last_login_at\": null\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "User not found; update validates before lookup, block\/activate look up before validation."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error; update returns errors only, block\/activate\/bulk-block return message and errors."
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Delete user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/users\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/users\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"User successfully deleted\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Not found"
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Block or unblock user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/users\/:id\/block",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/users\/:id\/block",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"is_blocked\":true,\"reason\":\"example\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"User has been blocked\",\n    \"user\": {\n        \"id\": 13,\n        \"name\": \"HTTP smoke edited\",\n        \"email\": \"smoke-6c673df38d87@example.test\",\n        \"email_verified_at\": null,\n        \"photo\": \"6b0aa2bd8ede17.77666935.png\",\n        \"role\": \"student\",\n        \"is_active\": true,\n        \"is_blocked\": true,\n        \"block_reason\": null,\n        \"blocked_at\": \"2026-11-28T09:45:34.840954Z\",\n        \"blocked_by\": 1,\n        \"birthday\": null,\n        \"grade_range_id\": 1,\n        \"created_at\": \"2026-11-28T09:45:33.000000Z\",\n        \"updated_at\": \"2026-11-28T09:45:34.000000Z\",\n        \"last_login_at\": null\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "User not found; update validates before lookup, block\/activate look up before validation."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error; update returns errors only, block\/activate\/bulk-block return message and errors."
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Activate or deactivate user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/users\/:id\/activate",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/users\/:id\/activate",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": 1,
+                                    "description": "User ID"
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"is_active\":true}"
+                        },
+                        "description": "Allows an administrator to activate or deactivate a user account."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"User has been deactivated\",\n    \"user\": {\n        \"id\": 13,\n        \"name\": \"HTTP smoke edited\",\n        \"email\": \"smoke-6c673df38d87@example.test\",\n        \"email_verified_at\": null,\n        \"photo\": \"6b0aa2bd8ede17.77666935.png\",\n        \"role\": \"student\",\n        \"is_active\": false,\n        \"is_blocked\": false,\n        \"block_reason\": null,\n        \"blocked_at\": null,\n        \"blocked_by\": null,\n        \"birthday\": null,\n        \"grade_range_id\": 1,\n        \"created_at\": \"2026-11-28T09:45:33.000000Z\",\n        \"updated_at\": \"2026-11-28T09:45:34.000000Z\",\n        \"last_login_at\": null\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "User not found; update validates before lookup, block\/activate look up before validation."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error; update returns errors only, block\/activate\/bulk-block return message and errors."
+                        }
+                    ]
+                },
+                {
+                    "name": "Admin: Bulk block users",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/admin\/users\/bulk-block",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/admin\/users\/bulk-block"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"user_ids\":[1],\"reason\":\"example\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"1 users have been blocked\",\n    \"blocked_count\": 1\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error; update returns errors only, block\/activate\/bulk-block return message and errors."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Authentication",
+            "description": "",
+            "item": [
+                {
+                    "name": "User registration",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/register",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/register"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"b\",\"email\":\"zbailey@example.net\",\"password\":\"DemoPassword123!\",\"birthday\":\"2010-01-01\",\"grade_range_id\":1,\"password_confirmation\":\"DemoPassword123!\"}"
+                        },
+                        "description": "Registration always creates a student; supplied role is ignored.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\n    \"user\": {\n        \"name\": \"HTTP smoke\",\n        \"email\": \"smoke-6c673df38d87@example.test\",\n        \"birthday\": null,\n        \"grade_range_id\": 1,\n        \"role\": \"student\",\n        \"is_active\": true,\n        \"is_blocked\": false,\n        \"updated_at\": \"2026-11-28T09:45:33.000000Z\",\n        \"created_at\": \"2026-11-28T09:45:33.000000Z\",\n        \"id\": 13,\n        \"grade_range\": {\n            \"id\": 1,\n            \"label\": \"1-4 \u043a\u043b\u0430\u0441\u0441\",\n            \"created_at\": \"2026-11-28T08:25:56.000000Z\",\n            \"updated_at\": \"2026-11-28T08:25:56.000000Z\"\n        }\n    },\n    \"token\": \"example-token\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "",
+                            "name": "Too many requests"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "User login",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/login",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/login"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"gbailey@example.net\",\"password\":\"|]|{+-\"}"
+                        },
+                        "description": "",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"user\": {\n        \"id\": 1,\n        \"name\": \"Admin\",\n        \"email\": \"admin@example.test\",\n        \"email_verified_at\": null,\n        \"photo\": null,\n        \"role\": \"admin\",\n        \"is_active\": true,\n        \"is_blocked\": false,\n        \"block_reason\": null,\n        \"blocked_at\": null,\n        \"blocked_by\": null,\n        \"birthday\": null,\n        \"grade_range_id\": 1,\n        \"created_at\": \"2026-11-28T08:25:56.000000Z\",\n        \"updated_at\": \"2026-11-28T09:45:33.000000Z\",\n        \"last_login_at\": \"2026-11-28T09:45:33.000000Z\",\n        \"grade_range\": {\n            \"id\": 1,\n            \"label\": \"1-4 \u043a\u043b\u0430\u0441\u0441\",\n            \"created_at\": \"2026-11-28T08:25:56.000000Z\",\n            \"updated_at\": \"2026-11-28T08:25:56.000000Z\"\n        }\n    },\n    \"token\": \"example-token\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\n    \"message\": \"Invalid credentials\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "",
+                            "name": "Too many requests"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Send password reset email",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/password\/email",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/password\/email"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"example\"}"
+                        },
+                        "description": "Neutral response for existing and unknown emails; success does not prove delivery.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"\u0415\u0441\u043b\u0438 \u0442\u0430\u043a\u043e\u0439 email \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043d, \u043c\u044b \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u043b\u0438 \u043d\u0430 \u043d\u0435\u0433\u043e \u0441\u0441\u044b\u043b\u043a\u0443 \u0434\u043b\u044f \u0441\u0431\u0440\u043e\u0441\u0430 \u043f\u0430\u0440\u043e\u043b\u044f.\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation or reset failure"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "",
+                            "name": "Too many requests"
+                        }
+                    ]
+                },
+                {
+                    "name": "Reset password",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/password\/reset",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/password\/reset"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"token\":\"example\",\"email\":\"example\",\"password\":\"example\",\"password_confirmation\":\"example\"}"
+                        },
+                        "description": "Resets the password and revokes all personal access tokens.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"\u041f\u0430\u0440\u043e\u043b\u044c \u0443\u0441\u043f\u0435\u0448\u043d\u043e \u0441\u0431\u0440\u043e\u0448\u0435\u043d\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation or reset failure"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "",
+                            "name": "Too many requests"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "User General",
+            "description": "",
+            "item": [
+                {
+                    "name": "Get current user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/user",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/user"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"id\": 13,\n    \"name\": \"HTTP smoke managed\",\n    \"email\": \"smoke-6c673df38d87@example.test\",\n    \"email_verified_at\": null,\n    \"photo\": null,\n    \"role\": \"student\",\n    \"is_active\": true,\n    \"is_blocked\": false,\n    \"block_reason\": null,\n    \"blocked_at\": null,\n    \"blocked_by\": null,\n    \"birthday\": null,\n    \"grade_range_id\": null,\n    \"created_at\": \"2026-11-28T09:45:33.000000Z\",\n    \"updated_at\": \"2026-11-28T09:45:33.000000Z\",\n    \"last_login_at\": null,\n    \"grade_range\": null\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\n    \"message\": \"Your account has been blocked. Reason: Not specified\",\n    \"status\": \"blocked\"\n}\n",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Logout",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/logout",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/logout"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Revokes the current Sanctum personal access token."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"Logged out\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        }
+                    ]
+                },
+                {
+                    "name": "Update user profile",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/user\/profile",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/user\/profile"
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"b\",\"email\":\"zbailey@example.net\",\"new_password\":\"DemoPassword123!\",\"birthday\":\"2010-01-01\",\"new_password_confirmation\":\"DemoPassword123!\",\"grade_range_id\":1}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"Profile updated successfully\",\n    \"user\": {\n        \"id\": 13,\n        \"name\": \"HTTP smoke edited\",\n        \"email\": \"smoke-6c673df38d87@example.test\",\n        \"email_verified_at\": null,\n        \"photo\": null,\n        \"role\": \"student\",\n        \"is_active\": true,\n        \"is_blocked\": false,\n        \"block_reason\": null,\n        \"blocked_at\": null,\n        \"blocked_by\": null,\n        \"birthday\": null,\n        \"grade_range_id\": 1,\n        \"created_at\": \"2026-11-28T09:45:33.000000Z\",\n        \"updated_at\": \"2026-11-28T09:45:33.000000Z\",\n        \"last_login_at\": null,\n        \"grade_range\": {\n            \"id\": 1,\n            \"label\": \"1-4 \u043a\u043b\u0430\u0441\u0441\",\n            \"created_at\": \"2026-11-28T08:25:56.000000Z\",\n            \"updated_at\": \"2026-11-28T08:25:56.000000Z\"\n        }\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Upload user profile photo",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/user\/photo",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/user\/photo"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "multipart\/form-data"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "photo",
+                                    "src": [],
+                                    "type": "file"
+                                }
+                            ]
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"Photo updated successfully\",\n    \"photo_path\": \"http:\/\/nginx\/storage\/photos\/6b0aa2bd8ede17.77666935.png\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "",
+                            "name": "Too many requests"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "User Sessions",
+            "description": "",
+            "item": [
+                {
+                    "name": "Start trainer chain session",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer-chains\/:trainerChain\/start-session",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer-chains\/:trainerChain\/start-session",
+                            "variable": [
+                                {
+                                    "id": "trainerChain",
+                                    "key": "trainerChain",
+                                    "value": 1,
+                                    "description": "Trainer chain ID"
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Starts a new session for a trainer chain for the current user."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"Session started\",\n    \"session\": {\n        \"id\": 4,\n        \"session_token\": \"5cde34ee-6405-4ee9-9539-dc2d42a00465\",\n        \"trainer_chain_id\": 6,\n        \"user_id\": 13,\n        \"started_at\": \"2026-11-28T09:45:34.000000Z\",\n        \"finished_at\": null,\n        \"status\": true,\n        \"total_correct\": 0,\n        \"total_questions\": 0,\n        \"total_time\": 0\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Bound model not found; results also returns 404 when no finished result exists."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Business logic error"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Start trainer chain session item",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer-chains\/:trainerChain\/sessions\/:sessionToken\/start-item\/:trainer",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer-chains\/:trainerChain\/sessions\/:sessionToken\/start-item\/:trainer",
+                            "variable": [
+                                {
+                                    "id": "trainerChain",
+                                    "key": "trainerChain",
+                                    "value": 1,
+                                    "description": "Trainer chain ID"
+                                },
+                                {
+                                    "id": "sessionToken",
+                                    "key": "sessionToken",
+                                    "value": "example",
+                                    "description": "Chain session token"
+                                },
+                                {
+                                    "id": "trainer",
+                                    "key": "trainer",
+                                    "value": 1,
+                                    "description": "Trainer ID"
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Starts a trainer inside an active chain session. Idempotent operation."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"Session item started\",\n    \"item\": {\n        \"id\": 13,\n        \"chain_session_id\": 4,\n        \"trainer_id\": 16,\n        \"started_at\": \"2026-11-28T09:45:34.000000Z\",\n        \"finished_at\": null,\n        \"correct_answers\": 0,\n        \"total_answers\": 0,\n        \"time_spent\": 0,\n        \"is_completed\": false\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Bound model not found; results also returns 404 when no finished result exists."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Business logic error"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Finish trainer chain session item",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer-chains\/:trainerChain\/sessions\/:sessionToken\/finish-item\/:trainer",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer-chains\/:trainerChain\/sessions\/:sessionToken\/finish-item\/:trainer",
+                            "variable": [
+                                {
+                                    "id": "trainerChain",
+                                    "key": "trainerChain",
+                                    "value": 1,
+                                    "description": ""
+                                },
+                                {
+                                    "id": "sessionToken",
+                                    "key": "sessionToken",
+                                    "value": "example",
+                                    "description": ""
+                                },
+                                {
+                                    "id": "trainer",
+                                    "key": "trainer",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"correct_answers\":27,\"total_answers\":39}"
+                        },
+                        "description": "Finishes the current trainer inside the chain session and saves results."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"Session item finished\",\n    \"item\": {\n        \"id\": 13,\n        \"chain_session_id\": 4,\n        \"trainer_id\": 16,\n        \"started_at\": \"2026-11-28T09:45:34.000000Z\",\n        \"finished_at\": \"2026-11-28T09:45:34.000000Z\",\n        \"correct_answers\": 1,\n        \"total_answers\": 1,\n        \"time_spent\": 0,\n        \"is_completed\": true\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Bound model not found; results also returns 404 when no finished result exists."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Business logic error"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Finish trainer chain session",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer-chains\/:trainerChain\/sessions\/:sessionToken\/finish",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer-chains\/:trainerChain\/sessions\/:sessionToken\/finish",
+                            "variable": [
+                                {
+                                    "id": "trainerChain",
+                                    "key": "trainerChain",
+                                    "value": 1,
+                                    "description": ""
+                                },
+                                {
+                                    "id": "sessionToken",
+                                    "key": "sessionToken",
+                                    "value": "example",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Finishes the entire trainer chain session and aggregates results."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"message\": \"Chain session finished\",\n    \"session\": {\n        \"id\": 4,\n        \"session_token\": \"5cde34ee-6405-4ee9-9539-dc2d42a00465\",\n        \"trainer_chain_id\": 6,\n        \"user_id\": 13,\n        \"started_at\": \"2026-11-28T09:45:34.000000Z\",\n        \"finished_at\": \"2026-11-28T09:45:34.000000Z\",\n        \"status\": false,\n        \"total_correct\": 5,\n        \"total_questions\": 5,\n        \"total_time\": 0\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Bound model not found; results also returns 404 when no finished result exists."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\n    \"message\": \"Cannot finish empty chain session\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Get active trainer chain session",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer-chains\/:trainerChain\/active-session",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer-chains\/:trainerChain\/active-session",
+                            "variable": [
+                                {
+                                    "id": "trainerChain",
+                                    "key": "trainerChain",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns active chain session and current exercise if exists"
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"session\": {\n        \"id\": 4,\n        \"session_token\": \"5cde34ee-6405-4ee9-9539-dc2d42a00465\",\n        \"trainer_chain_id\": 6,\n        \"user_id\": 13,\n        \"started_at\": \"2026-11-28T09:45:34.000000Z\",\n        \"finished_at\": null,\n        \"status\": true,\n        \"total_correct\": 0,\n        \"total_questions\": 0,\n        \"total_time\": 0\n    },\n    \"current_item\": {\n        \"id\": 13,\n        \"chain_session_id\": 4,\n        \"trainer_id\": 16,\n        \"started_at\": \"2026-11-28T09:45:34.000000Z\",\n        \"finished_at\": null,\n        \"correct_answers\": 0,\n        \"total_answers\": 0,\n        \"time_spent\": 0,\n        \"is_completed\": false\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Bound model not found; results also returns 404 when no finished result exists."
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Get trainer chain results",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer-chains\/:trainerChain\/results",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer-chains\/:trainerChain\/results",
+                            "variable": [
+                                {
+                                    "id": "trainerChain",
+                                    "key": "trainerChain",
+                                    "value": 1,
+                                    "description": "Trainer chain ID"
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"chain\": {\n            \"finished_at\": \"2026-11-28T09:45:34.000000Z\",\n            \"total_time\": 0,\n            \"total_correct\": 5,\n            \"total_questions\": 5\n        },\n        \"trainers\": [\n            {\n                \"trainer_id\": 16,\n                \"trainer_name\": \"Smoke single_choice 6c673df38d87\",\n                \"trainer_type\": \"single_choice\",\n                \"trainer_category\": \"smoke-6c673df38d87\",\n                \"trainer_icon\": null,\n                \"correct_answers\": 1,\n                \"total_answers\": 1,\n                \"time_spent\": 0\n            },\n            {\n                \"trainer_id\": 17,\n                \"trainer_name\": \"Smoke dropdown 6c673df38d87\",\n                \"trainer_type\": \"dropdown\",\n                \"trainer_category\": \"smoke-6c673df38d87\",\n                \"trainer_icon\": null,\n                \"correct_answers\": 1,\n                \"total_answers\": 1,\n                \"time_spent\": 0\n            },\n            {\n                \"trainer_id\": 18,\n                \"trainer_name\": \"Smoke quiz 6c673df38d87\",\n                \"trainer_type\": \"quiz\",\n                \"trainer_category\": \"smoke-6c673df38d87\",\n                \"trainer_icon\": null,\n                \"correct_answers\": 1,\n                \"total_answers\": 1,\n                \"time_spent\": 0\n            },\n            {\n                \"trainer_id\": 19,\n                \"trainer_name\": \"Smoke numeric 6c673df38d87\",\n                \"trainer_type\": \"numeric\",\n                \"trainer_category\": \"smoke-6c673df38d87\",\n                \"trainer_icon\": null,\n                \"correct_answers\": 1,\n                \"total_answers\": 1,\n                \"time_spent\": 0\n            },\n            {\n                \"trainer_id\": 20,\n                \"trainer_name\": \"Smoke picture_choice 6c673df38d87\",\n                \"trainer_type\": \"picture_choice\",\n                \"trainer_category\": \"smoke-6c673df38d87\",\n                \"trainer_icon\": null,\n                \"correct_answers\": 1,\n                \"total_answers\": 1,\n                \"time_spent\": 0\n            }\n        ]\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Bound model not found; results also returns 404 when no finished result exists."
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "User Statistics",
+            "description": "",
+            "item": [
+                {
+                    "name": "Get user trainers statistics history",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/user\/trainers\/statistics",
+                            "query": [
+                                {
+                                    "key": "limit",
+                                    "value": "20",
+                                    "description": "Pagination limit Minimum: 1. Maximum: 100.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Minimum: 1.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/user\/trainers\/statistics?limit=20&page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "limit is cast to integer and clamped to 1\u2013100, not rejected with 422."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": 16,\n            \"name\": \"Smoke single_choice 6c673df38d87\",\n            \"description\": \"Updated by HTTP smoke\",\n            \"type\": \"single_choice\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"finished_at\": \"2026-11-28 09:45:34\",\n            \"time_spent\": 0,\n            \"total_correct\": 1,\n            \"total_questions\": 1\n        },\n        {\n            \"id\": 17,\n            \"name\": \"Smoke dropdown 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"dropdown\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"finished_at\": \"2026-11-28 09:45:34\",\n            \"time_spent\": 0,\n            \"total_correct\": 1,\n            \"total_questions\": 1\n        },\n        {\n            \"id\": 18,\n            \"name\": \"Smoke quiz 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"quiz\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"finished_at\": \"2026-11-28 09:45:34\",\n            \"time_spent\": 0,\n            \"total_correct\": 1,\n            \"total_questions\": 1\n        },\n        {\n            \"id\": 19,\n            \"name\": \"Smoke numeric 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"numeric\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"finished_at\": \"2026-11-28 09:45:34\",\n            \"time_spent\": 0,\n            \"total_correct\": 1,\n            \"total_questions\": 1\n        },\n        {\n            \"id\": 20,\n            \"name\": \"Smoke picture_choice 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"picture_choice\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"finished_at\": \"2026-11-28 09:45:34\",\n            \"time_spent\": 0,\n            \"total_correct\": 1,\n            \"total_questions\": 1\n        }\n    ],\n    \"pagination\": {\n        \"page\": 1,\n        \"per_page\": 20,\n        \"total\": 5,\n        \"last_page\": 1\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "User Trainers",
+            "description": "",
+            "item": [
+                {
+                    "name": "Get list of trainers",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainers",
+                            "query": [
+                                {
+                                    "key": "category",
+                                    "value": "example",
+                                    "description": "Filter trainers by category",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "type",
+                                    "value": "example",
+                                    "description": "Filter trainers by mechanic type",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "200",
+                                    "description": "Pagination limit Minimum: 1. Maximum: 200.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Minimum: 1.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/trainers?category=example&type=example&limit=200&page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns a paginated list of available active trainers with filters."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": 17,\n            \"name\": \"Smoke dropdown 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"dropdown\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"image\": null,\n            \"video\": null,\n            \"audio\": null,\n            \"instructions\": null,\n            \"timer\": false,\n            \"mechanic_config\": {\n                \"parsed_blocks\": [\n                    {\n                        \"correct\": \"A\",\n                        \"options\": [\n                            \"A\",\n                            \"B\"\n                        ]\n                    }\n                ]\n            },\n            \"is_completed\": false\n        },\n        {\n            \"id\": 19,\n            \"name\": \"Smoke numeric 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"numeric\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"image\": null,\n            \"video\": null,\n            \"audio\": null,\n            \"instructions\": null,\n            \"timer\": false,\n            \"mechanic_config\": {\n                \"correct_answer\": 3\n            },\n            \"is_completed\": false\n        },\n        {\n            \"id\": 20,\n            \"name\": \"Smoke picture_choice 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"picture_choice\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"image\": null,\n            \"video\": null,\n            \"audio\": null,\n            \"instructions\": null,\n            \"timer\": false,\n            \"mechanic_config\": {\n                \"elements\": [\n                    {\n                        \"is_correct\": true\n                    }\n                ]\n            },\n            \"is_completed\": false\n        },\n        {\n            \"id\": 18,\n            \"name\": \"Smoke quiz 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"quiz\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"image\": null,\n            \"video\": null,\n            \"audio\": null,\n            \"instructions\": null,\n            \"timer\": false,\n            \"mechanic_config\": {\n                \"parsed_blocks\": [\n                    {\n                        \"correct\": \"A\",\n                        \"options\": [\n                            \"A\",\n                            \"B\"\n                        ]\n                    }\n                ]\n            },\n            \"is_completed\": false\n        },\n        {\n            \"id\": 16,\n            \"name\": \"Smoke single_choice 6c673df38d87\",\n            \"description\": null,\n            \"type\": \"single_choice\",\n            \"category\": \"smoke-6c673df38d87\",\n            \"image\": null,\n            \"video\": null,\n            \"audio\": null,\n            \"instructions\": null,\n            \"timer\": false,\n            \"mechanic_config\": {\n                \"options\": [\n                    {\n                        \"label\": \"Yes\",\n                        \"is_correct\": true\n                    }\n                ],\n                \"feedback\": {\n                    \"correct\": \"OK\",\n                    \"incorrect\": \"No\"\n                }\n            },\n            \"is_completed\": false\n        }\n    ],\n    \"pagination\": {\n        \"page\": 1,\n        \"per_page\": 200,\n        \"total\": 5,\n        \"last_page\": 1\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Invalid filters or pagination"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Get trainer details",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainers\/:trainer",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainers\/:trainer",
+                            "variable": [
+                                {
+                                    "id": "trainer",
+                                    "key": "trainer",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns full trainer details."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": 16,\n        \"name\": \"Smoke single_choice 6c673df38d87\",\n        \"description\": null,\n        \"type\": \"single_choice\",\n        \"category\": \"smoke-6c673df38d87\",\n        \"image\": null,\n        \"video\": null,\n        \"audio\": null,\n        \"instructions\": null,\n        \"timer\": false,\n        \"mechanic_config\": {\n            \"options\": [\n                {\n                    \"label\": \"Yes\",\n                    \"is_correct\": true\n                }\n            ],\n            \"feedback\": {\n                \"correct\": \"OK\",\n                \"incorrect\": \"No\"\n            }\n        },\n        \"is_completed\": false\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Route-bound trainer not found"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Get trainer intro",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainers\/:trainer\/intro",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainers\/:trainer\/intro",
+                            "variable": [
+                                {
+                                    "id": "trainer",
+                                    "key": "trainer",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns introduction data for a trainer."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": 16,\n        \"name\": \"Smoke single_choice 6c673df38d87\",\n        \"image\": null,\n        \"video\": null,\n        \"audio\": null,\n        \"instructions\": null\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Trainer unavailable"
+                        }
+                    ]
+                },
+                {
+                    "name": "Get list of trainer chains",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer-chains",
+                            "query": [
+                                {
+                                    "key": "grade",
+                                    "value": "1",
+                                    "description": "Filter chains by grade range ID",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20",
+                                    "description": "Pagination limit Minimum: 1. Maximum: 200.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Minimum: 1.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/trainer-chains?grade=1&limit=20&page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns a paginated list of trainer chains for the current user."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": [\n        {\n            \"id\": 6,\n            \"name\": \"Smoke chain 6c673df38d87 updated\",\n            \"trainers\": [\n                16,\n                17,\n                18,\n                19,\n                20\n            ],\n            \"recommendation_ids\": [\n                8\n            ],\n            \"completed_count\": 0,\n            \"grade_range\": \"1-4 \u043a\u043b\u0430\u0441\u0441\"\n        },\n        {\n            \"id\": 2,\n            \"name\": \"\u0420\u0430\u0437\u0432\u0438\u0442\u0438\u0435 \u043c\u044b\u0448\u043b\u0435\u043d\u0438\u044f (\u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043d\u043d\u044b\u0439)\",\n            \"trainers\": [\n                2,\n                3\n            ],\n            \"recommendation_ids\": [\n                5,\n                4\n            ],\n            \"completed_count\": 0,\n            \"grade_range\": \"5-9 \u043a\u043b\u0430\u0441\u0441\"\n        },\n        {\n            \"id\": 1,\n            \"name\": \"\u041b\u043e\u0433\u0438\u043a\u0430 \u0438 \u0432\u043d\u0438\u043c\u0430\u043d\u0438\u0435 (\u0431\u0430\u0437\u043e\u0432\u044b\u0439)\",\n            \"trainers\": [\n                1,\n                2\n            ],\n            \"recommendation_ids\": [\n                1,\n                2\n            ],\n            \"completed_count\": 0,\n            \"grade_range\": \"1-4 \u043a\u043b\u0430\u0441\u0441\"\n        }\n    ],\n    \"pagination\": {\n        \"page\": 1,\n        \"per_page\": 20,\n        \"total\": 3,\n        \"last_page\": 1\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "Invalid filters or pagination"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Get trainer chain details",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer-chains\/:trainerChain",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer-chains\/:trainerChain",
+                            "variable": [
+                                {
+                                    "id": "trainerChain",
+                                    "key": "trainerChain",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"id\": 6,\n    \"name\": \"Smoke chain 6c673df38d87 updated\",\n    \"trainers\": [\n        16,\n        17,\n        18,\n        19,\n        20\n    ],\n    \"recommendation_ids\": [\n        8\n    ],\n    \"completed_count\": 0,\n    \"grade_range\": \"1-4 \u043a\u043b\u0430\u0441\u0441\"\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Get recommendation by ID",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/recommendation\/:recommendation",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/recommendation\/:recommendation",
+                            "variable": [
+                                {
+                                    "id": "recommendation",
+                                    "key": "recommendation",
+                                    "value": 1,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"text\": \"Smoke advice updated\",\n        \"image\": null\n    }\n}\n",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Submit answers for trainer",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainers\/:trainer\/submit",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainers\/:trainer\/submit",
+                            "variable": [
+                                {
+                                    "id": "trainer",
+                                    "key": "trainer",
+                                    "value": 1,
+                                    "description": "ID \u0442\u0440\u0435\u043d\u0430\u0436\u0435\u0440\u0430"
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"answer\":42,\"selected_option\":\"A\",\"selected_index\":0,\"answers\":{\"A\":\"A\"}}"
+                        },
+                        "description": "\u041f\u0440\u043e\u0432\u0435\u0440\u044f\u0435\u0442 \u043e\u0442\u0432\u0435\u0442\u044b \u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044f \u0434\u043b\u044f \u0442\u0440\u0435\u043d\u0430\u0436\u0435\u0440\u0430. \u041f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0432\u0441\u0435 \u043c\u0435\u0445\u0430\u043d\u0438\u043a\u0438."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"correct_count\": 1,\n    \"total\": 1,\n    \"is_passed\": true,\n    \"feedback\": \"A\"\n}\n",
+                            "name": "dropdown"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"is_correct\": true,\n    \"correct_answer\": 3,\n    \"feedback\": \"3\"\n}\n",
+                            "name": "numeric"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"is_correct\": true\n}\n",
+                            "name": "picture_choice"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"correct_count\": 1,\n    \"total\": 1,\n    \"is_passed\": true,\n    \"feedback\": \"A\"\n}\n",
+                            "name": "quiz"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"is_correct\": true,\n    \"correct_option\": \"Yes\",\n    \"feedback\": \"OK\"\n}\n",
+                            "name": "single_choice"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "",
+                            "name": "Role denied or account blocked\/inactive; status field depends on middleware."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "",
+                            "name": "Trainer missing or inactive"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "",
+                            "name": "\u041e\u0448\u0438\u0431\u043a\u0430 \u043c\u0435\u0445\u0430\u043d\u0438\u043a\u0438"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "",
+                            "name": "Too many requests"
+                        },
+                        {
+                            "header": [],
+                            "code": 500,
+                            "body": "{\"message\":\"Internal server error\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "Authorization",
+                "type": "string"
+            }
+        ]
+    }
+}

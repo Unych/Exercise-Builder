@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 class TrainerChainSession extends Model
 {
@@ -23,12 +22,12 @@ class TrainerChainSession extends Model
     ];
 
     protected $casts = [
-        'started_at'      => 'datetime',
-        'finished_at'     => 'datetime',
-        'status'          => 'boolean',
-        'total_correct'   => 'integer',
+        'started_at' => 'datetime',
+        'finished_at' => 'datetime',
+        'status' => 'boolean',
+        'total_correct' => 'integer',
         'total_questions' => 'integer',
-        'total_time'      => 'integer',
+        'total_time' => 'integer',
     ];
 
     public function chain()
@@ -44,15 +43,5 @@ class TrainerChainSession extends Model
     public function items()
     {
         return $this->hasMany(TrainerChainSessionItem::class, 'chain_session_id');
-    }
-
-    public static function generateToken(): string
-    {
-        return Str::uuid()->toString();
-    }
-
-    public function isActive(): bool
-    {
-        return $this->status === true;
     }
 }

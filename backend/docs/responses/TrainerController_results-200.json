@@ -1,0 +1,62 @@
+{
+    "data": {
+        "chain": {
+            "finished_at": "2026-11-28T09:45:34.000000Z",
+            "total_time": 0,
+            "total_correct": 5,
+            "total_questions": 5
+        },
+        "trainers": [
+            {
+                "trainer_id": 16,
+                "trainer_name": "Smoke single_choice 6c673df38d87",
+                "trainer_type": "single_choice",
+                "trainer_category": "smoke-6c673df38d87",
+                "trainer_icon": null,
+                "correct_answers": 1,
+                "total_answers": 1,
+                "time_spent": 0
+            },
+            {
+                "trainer_id": 17,
+                "trainer_name": "Smoke dropdown 6c673df38d87",
+                "trainer_type": "dropdown",
+                "trainer_category": "smoke-6c673df38d87",
+                "trainer_icon": null,
+                "correct_answers": 1,
+                "total_answers": 1,
+                "time_spent": 0
+            },
+            {
+                "trainer_id": 18,
+                "trainer_name": "Smoke quiz 6c673df38d87",
+                "trainer_type": "quiz",
+                "trainer_category": "smoke-6c673df38d87",
+                "trainer_icon": null,
+                "correct_answers": 1,
+                "total_answers": 1,
+                "time_spent": 0
+            },
+            {
+                "trainer_id": 19,
+                "trainer_name": "Smoke numeric 6c673df38d87",
+                "trainer_type": "numeric",
+                "trainer_category": "smoke-6c673df38d87",
+                "trainer_icon": null,
+                "correct_answers": 1,
+                "total_answers": 1,
+                "time_spent": 0
+            },
+            {
+                "trainer_id": 20,
+                "trainer_name": "Smoke picture_choice 6c673df38d87",
+                "trainer_type": "picture_choice",
+                "trainer_category": "smoke-6c673df38d87",
+                "trainer_icon": null,
+                "correct_answers": 1,
+                "total_answers": 1,
+                "time_spent": 0
+            }
+        ]
+    }
+}

@@ -4,18 +4,14 @@ namespace App\Exports;
 
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithCustomCsvSettings;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\WithCustomCsvSettings;
 
-class AdminTrainerChainStatisticsExport implements
-    FromCollection,
-    WithHeadings,
-    WithMapping,
-    WithCustomCsvSettings
+class AdminTrainerChainStatisticsExport implements FromCollection, WithCustomCsvSettings, WithHeadings, WithMapping
 {
     public function __construct(
-        private readonly Collection $rows
+        private readonly Collection $rows,
     ) {}
 
     public function collection(): Collection

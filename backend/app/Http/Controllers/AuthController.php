@@ -5,70 +5,51 @@ namespace App\Http\Controllers;
 use App\Exceptions\AuthException;
 use App\Http\Requests\User\LoginRequest;
 use App\Http\Requests\User\RegisterRequest;
-use App\Http\Requests\User\UpdateProfileRequest;
 use App\Http\Requests\User\UpdatePhotoRequest;
-use App\Models\User;
+use App\Http\Requests\User\UpdateProfileRequest;
+use App\Http\Resources\AuthResource;
+use App\Http\Resources\UserResource;
+use App\Services\AuthService;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
-use OpenApi\Attributes as OA;
+use Throwable;
 
 class AuthController extends Controller
 {
-    #[OA\Post(
-        path: "/api/register",
-        summary: "User registration",
-        tags: ["Authentication"]
-    )]
-    #[OA\RequestBody(
-        required: true,
-        content: new OA\JsonContent(
-            required: ["name", "email", "password", "password_confirmation", "grade_range_id"],
-            properties: [
-                new OA\Property(property: "name", type: "string"),
-                new OA\Property(property: "email", type: "string", format: "email"),
-                new OA\Property(property: "password", type: "string", minLength: 8),
-                new OA\Property(property: "password_confirmation", type: "string"),
-                new OA\Property(property: "grade_range_id", type: "integer"),
-                new OA\Property(property: "birthday", type: "string", format: "date", nullable: true),
-            ]
-        )
-    )]
-    #[OA\Response(
-        response: 201,
-        description: "User registered successfully",
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(property: "user", ref: "#/components/schemas/User"),
-                new OA\Property(property: "token", type: "string"),
-            ]
-        )
-    )]
-    #[OA\Response(response: 422, description: "Validation error")]
-    #[OA\Response(response: 500, description: "Internal server error")]
+    public function __construct(
+        private readonly AuthService $authService,
+    ) {}
+
+    /**
+     * User registration
+     *
+     * Registration always creates a student; supplied role is ignored.
+     *
+     * @group Authentication
+     *
+     * @unauthenticated
+     *
+     * @responseFile 201 docs/responses/AuthController_register-201.json
+     *
+     * @response 500 {"message":"Internal server error"}
+     * @response 422 scenario="Validation error"
+     * @response 429 scenario="Too many requests"
+     *
+     * @bodyParam password string required At least 8 characters. Example: DemoPassword123!
+     * @bodyParam birthday string Birth date; nullable. Example: 2010-01-01
+     * @bodyParam password_confirmation string required Must match password. Example: DemoPassword123!
+     * @bodyParam grade_range_id integer required Existing grade range ID. Example: 1
+     *
+     * @responseField user.blocked_by ?integer Blocking administrator ID.
+     * @responseField user.grade_range_id ?integer Grade range ID.
+     * @responseField user.grade_range ?object Loaded grade range, or null.
+     */
     public function register(RegisterRequest $request)
     {
         try {
-            $user = User::create([
-                'name'           => $request->name,
-                'email'          => $request->email,
-                'password'       => Hash::make($request->password),
-                'birthday'       => $request->birthday,
-                'grade_range_id' => $request->grade_range_id,
-                'role'           => User::ROLE_STUDENT,
-                'is_active'      => true,
-                'is_blocked'     => false,
-            ]);
+            return response()->json(new AuthResource($this->authService->register($request->all())), 201);
 
-            $token = $user->createToken('API Token')->plainTextToken;
-
-            return response()->json([
-                'user'  => $user->load('gradeRange'),
-                'token' => $token,
-            ], 201);
-
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::channel('handler_error')->error('Register error', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -78,72 +59,41 @@ class AuthController extends Controller
         }
     }
 
-    #[OA\Post(
-        path: "/api/login",
-        summary: "User login",
-        tags: ["Authentication"]
-    )]
-    #[OA\RequestBody(
-        required: true,
-        content: new OA\JsonContent(
-            required: ["email", "password"],
-            properties: [
-                new OA\Property(property: "email", type: "string", format: "email"),
-                new OA\Property(property: "password", type: "string"),
-            ]
-        )
-    )]
-    #[OA\Response(
-        response: 200,
-        description: "Login successful",
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(property: "user", ref: "#/components/schemas/User"),
-                new OA\Property(property: "token", type: "string"),
-            ]
-        )
-    )]
-    #[OA\Response(response: 401, description: "Invalid credentials")]
-    #[OA\Response(response: 403, description: "User blocked or inactive")]
-    #[OA\Response(response: 500, description: "Internal server error")]
+    /**
+     * User login
+     *
+     * @group Authentication
+     *
+     * @unauthenticated
+     *
+     * @responseFile 200 docs/responses/AuthController_login-200.json
+     *
+     * @response 500 {"message":"Internal server error"}
+     *
+     * @responseFile 403 docs/responses/AuthController_login-403.json
+     *
+     * @response 429 scenario="Too many requests"
+     * @response 422 scenario="Validation error"
+     *
+     * @responseField user.blocked_by ?integer Blocking administrator ID.
+     * @responseField user.grade_range_id ?integer Grade range ID.
+     * @responseField user.grade_range ?object Loaded grade range, or null.
+     */
     public function login(LoginRequest $request)
     {
         try {
-            if (!Auth::attempt($request->only('email', 'password'))) {
-                throw new AuthException('Invalid credentials');
-            }
-
-            $user = Auth::user();
-
-            if ($user->is_blocked) {
-                throw new AuthException(
-                    'User is blocked' . ($user->block_reason ? ': ' . $user->block_reason : '')
-                );
-            }
-
-            if (!$user->is_active) {
-                throw new AuthException('User is inactive');
-            }
-
-            $user->update([
-                'last_login_at' => now(),
-            ]);
-
-            return response()->json([
-                'user'  => $user->load('gradeRange'),
-                'token' => $user->createToken('API Token')->plainTextToken,
-            ]);
+            return response()->json(new AuthResource($this->authService->login($request->only('email', 'password'))));
 
         } catch (AuthException $e) {
             Log::warning('auth.login.failed', [
                 'email' => $request->email,
-                'ip'    => $request->ip(),
+                'ip' => $request->ip(),
                 'error' => $e->getMessage(),
             ]);
 
             return response()->json(['message' => $e->getMessage()], 403);
 
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::channel('handler_error')->error('Login system error', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -153,147 +103,130 @@ class AuthController extends Controller
         }
     }
 
-
-    #[OA\Get(
-        path: "/api/user",
-        summary: "Get current user",
-        tags: ["User General"]
-    )]
-    #[OA\Security([["bearerAuth" => []]])]
-    #[OA\Response(
-        response: 200,
-        description: "Current user",
-        content: new OA\JsonContent(ref: "#/components/schemas/User")
-    )]
-    #[OA\Response(response: 401, description: "Unauthenticated")]
+    /**
+     * Get current user
+     *
+     * @group User General
+     *
+     * @authenticated
+     *
+     * @responseFile 200 docs/responses/AuthController_getUser-200.json
+     *
+     * @response 401 {"message":"Unauthenticated."}
+     *
+     * @responseFile 403 docs/responses/AuthController_getUser-403.json
+     *
+     * @responseField blocked_by ?integer Blocking administrator ID.
+     * @responseField grade_range_id ?integer Grade range ID.
+     * @responseField grade_range ?object Loaded grade range, or null.
+     */
     public function getUser()
     {
         return response()->json(
-            Auth::user()->load('gradeRange')
+            new UserResource(Auth::user()->load('gradeRange'))
         );
     }
 
-    #[OA\Post(
-        path: "/api/logout",
-        summary: "Logout",
-        tags: ["User General"]
-    )]
-    #[OA\Security([["bearerAuth" => []]])]
-    #[OA\Response(
-        response: 200,
-        description: "Logged out successfully",
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(property: "message", type: "string", example: "Logged out")
-            ]
-        )
-    )]
+    /**
+     * Logout
+     *
+     * Revokes the current Sanctum personal access token.
+     *
+     * @group User General
+     *
+     * @authenticated
+     *
+     * @responseFile 200 docs/responses/AuthController_logout-200.json
+     *
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     */
     public function logout()
     {
-        $token = request()->user()?->currentAccessToken();
-
-        if ($token) {
-            $token->delete();
-        }
+        $this->authService->logout(request()->user());
 
         return response()->json(['message' => 'Logged out'], 200);
     }
 
-
-    #[OA\Put(
-        path: "/api/user/profile",
-        summary: "Update user profile",
-        tags: ["User General"]
-    )]
-    #[OA\Security([["bearerAuth" => []]])]
-    #[OA\Response(
-        response: 200,
-        description: "Profile updated successfully",
-        content: new OA\JsonContent(
-            properties: [
-                new OA\Property(property: "message", type: "string"),
-                new OA\Property(property: "user", ref: "#/components/schemas/User"),
-            ]
-        )
-    )]
-    #[OA\Response(response: 422, description: "Validation error")]
-    #[OA\Response(response: 500, description: "Internal server error")]
+    /**
+     * Update user profile
+     *
+     * @group User General
+     *
+     * @authenticated
+     *
+     * @responseFile 200 docs/responses/AuthController_updateProfile-200.json
+     *
+     * @response 500 {"message":"Internal server error"}
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 422 scenario="Validation error"
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     *
+     * @bodyParam new_password string At least 8 characters; nullable. Example: DemoPassword123!
+     * @bodyParam birthday string Birth date; nullable. Example: 2010-01-01
+     * @bodyParam new_password_confirmation string Required when changing the password; must match new_password. Example: DemoPassword123!
+     * @bodyParam grade_range_id integer Existing grade range ID; nullable. Example: 1
+     *
+     * @responseField user.blocked_by ?integer Blocking administrator ID.
+     * @responseField user.grade_range_id ?integer Grade range ID.
+     * @responseField user.grade_range ?object Loaded grade range, or null.
+     */
     public function updateProfile(UpdateProfileRequest $request)
     {
         try {
             $user = auth()->user();
-
-            if ($request->filled('current_password')) {
-                if (!Hash::check($request->current_password, $user->password)) {
-                    return response()->json(['message' => 'Current password is incorrect'], 422);
-                }
+            if (! $this->authService->updateProfile($user, $request->all(), $request->filled('current_password'))) {
+                return response()->json(['message' => 'Current password is incorrect'], 422);
             }
-
-            $user->update([
-                'name'           => $request->name,
-                'email'          => $request->email,
-                'birthday'       => $request->birthday,
-                'grade_range_id' => $request->grade_range_id,
-                'password'       => $request->filled('new_password')
-                    ? Hash::make($request->new_password)
-                    : $user->password,
-            ]);
 
             return response()->json([
                 'message' => 'Profile updated successfully',
-                'user'    => $user->load('gradeRange'),
+                'user' => new UserResource($user->load('gradeRange')),
             ]);
 
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::channel('handler_error')->error('Update profile error', [
                 'user_id' => auth()->id(),
-                'error'   => $e->getMessage(),
-                'trace'   => $e->getTraceAsString(),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json(['message' => 'Internal server error'], 500);
         }
     }
 
-    #[OA\Post(
-        path: "/api/user/photo",
-        summary: "Upload user profile photo",
-        tags: ["User General"]
-    )]
-    #[OA\Security([["bearerAuth" => []]])]
-    #[OA\Response(
-        response: 200,
-        description: "Photo updated successfully"
-    )]
-    #[OA\Response(response: 422, description: "Validation error")]
-    #[OA\Response(response: 500, description: "Storage error")]
+    /**
+     * Upload user profile photo
+     *
+     * @group User General
+     *
+     * @authenticated
+     *
+     * @bodyParam photo file required Profile image, up to 2 MB. Example: docs/examples/upload.png
+     *
+     * @responseFile 200 docs/responses/AuthController_updatePhoto-200.json
+     *
+     * @response 500 {"message":"Internal server error"}
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 422 scenario="Validation error"
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     * @response 429 scenario="Too many requests"
+     */
     public function updatePhoto(UpdatePhotoRequest $request)
     {
         try {
-            $user = auth()->user();
-
-            if ($user->photo) {
-                Storage::disk('public')->delete('photos/' . $user->photo);
-            }
-
-            $file = $request->file('photo');
-            $filename = uniqid('', true) . '.' . $file->getClientOriginalExtension();
-            $file->storeAs('photos', $filename, 'public');
-
-            $user->update([
-                'photo' => $filename,
-            ]);
+            $filename = $this->authService->updatePhoto(auth()->user(), $request->file('photo'));
 
             return response()->json([
-                'message'    => 'Photo updated successfully',
-                'photo_path' => url('/storage/photos/' . $filename),
+                'message' => 'Photo updated successfully',
+                'photo_path' => url('/storage/photos/'.$filename),
             ]);
 
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::channel('handler_error')->error('Update photo error', [
                 'user_id' => auth()->id(),
-                'error'   => $e->getMessage(),
-                'trace'   => $e->getTraceAsString(),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json(['message' => 'Internal server error'], 500);

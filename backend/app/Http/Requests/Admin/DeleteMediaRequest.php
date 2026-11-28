@@ -6,11 +6,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class DeleteMediaRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [
@@ -22,7 +17,7 @@ class DeleteMediaRequest extends FormRequest
     {
         return [
             'path.required' => 'File path is required.',
-            'path.regex'    => 'Path must be inside the media/ directory and contain only safe characters.',
+            'path.regex' => 'Path must be inside the media/ directory and contain only safe characters.',
         ];
     }
 }

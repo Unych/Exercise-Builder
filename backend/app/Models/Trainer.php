@@ -2,26 +2,22 @@
 
 namespace App\Models;
 
+use App\Enums\TrainerType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Trainer extends Model
 {
     use HasFactory;
 
-    // категории тренажеров
-    const CATEGORY_CONCEPTUAL    = 'conceptual_thinking';
-    const CATEGORY_LOGICAL       = 'logical_thinking';
-    const CATEGORY_COMPREHENSION = 'comprehension';
-    const CATEGORY_CALCULATION   = 'calculation';
-    const CATEGORY_ATTENTION     = 'attention';
+    const CATEGORY_CONCEPTUAL = 'conceptual_thinking';
 
-    // механики
-    const TYPE_SINGLE_CHOICE  = 'single_choice';
-    const TYPE_DROPDOWN       = 'dropdown';
-    const TYPE_QUIZ           = 'quiz';
-    const TYPE_NUMERIC        = 'numeric';
-    const TYPE_PICTURE_CHOICE = 'picture_choice';
+    const CATEGORY_LOGICAL = 'logical_thinking';
+
+    const CATEGORY_COMPREHENSION = 'comprehension';
+
+    const CATEGORY_ATTENTION = 'attention';
 
     protected $fillable = [
         'name',
@@ -39,60 +35,29 @@ class Trainer extends Model
     ];
 
     protected $casts = [
-        'is_active'       => 'boolean',
+        'is_active' => 'boolean',
         'mechanic_config' => 'array',
-        'timer'           => 'boolean',
+        'timer' => 'boolean',
+        'is_completed' => 'boolean',
     ];
 
-    public function isCompletedByUser(?int $userId): bool
+    public function sessionItems(): HasMany
     {
-        if (!$userId) {
-            return false;
-        }
-
-        try {
-            return TrainerChainSessionItem::query()
-                ->where('trainer_id', $this->id)
-                ->where('is_completed', true)
-                ->whereHas('session', static function ($query) use ($userId) {
-                    $query->where('user_id', $userId);
-                })
-                ->exists();
-        } catch (\Throwable $e) {
-            return false;
-        }
-    }
-
-    public function getIsCompletedAttribute(): bool
-    {
-        return $this->isCompletedByUser(auth()->id());
-    }
-
-    public static function getAvailableTypes(): array
-    {
-        return [
-            self::TYPE_SINGLE_CHOICE,
-            self::TYPE_DROPDOWN,
-            self::TYPE_QUIZ,
-            self::TYPE_NUMERIC,
-            self::TYPE_PICTURE_CHOICE,
-        ];
+        return $this->hasMany(TrainerChainSessionItem::class);
     }
 
     public static function getTypeLabels(): array
     {
-        return [
-            self::TYPE_SINGLE_CHOICE  => 'Один вариант ответа',
-            self::TYPE_DROPDOWN       => 'Выпадающий список',
-            self::TYPE_QUIZ           => 'Тест',
-            self::TYPE_NUMERIC        => 'Числовой ответ',
-            self::TYPE_PICTURE_CHOICE => 'Выбор изображения',
-        ];
+        $labels = [];
+        foreach (TrainerType::cases() as $type) {
+            $labels[$type->value] = $type->label();
+        }
+
+        return $labels;
     }
 
     public static function getTypeLabel(?string $type): string
     {
         return self::getTypeLabels()[$type] ?? $type ?? '';
     }
-
 }

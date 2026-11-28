@@ -1,0 +1,21 @@
+{
+    "message": "User has been deactivated",
+    "user": {
+        "id": 13,
+        "name": "HTTP smoke edited",
+        "email": "smoke-6c673df38d87@example.test",
+        "email_verified_at": null,
+        "photo": "6b0aa2bd8ede17.77666935.png",
+        "role": "student",
+        "is_active": false,
+        "is_blocked": false,
+        "block_reason": null,
+        "blocked_at": null,
+        "blocked_by": null,
+        "birthday": null,
+        "grade_range_id": 1,
+        "created_at": "2026-11-28T09:45:33.000000Z",
+        "updated_at": "2026-11-28T09:45:34.000000Z",
+        "last_login_at": null
+    }
+}

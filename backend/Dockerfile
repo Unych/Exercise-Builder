@@ -1,48 +1,52 @@
-# Используем официальный образ PHP с поддержкой FPM
-FROM php:8.3-fpm
+# Закреплённые версии Composer и PHP для воспроизводимого окружения.
+FROM composer:2.8.12 AS composer
+FROM php:8.3.35-fpm-bookworm
 
-# Устанавливаем зависимости
-RUN apt-get update && apt-get install -y \
+# Системные библиотеки и PHP-расширения для изображений, MySQL и экспорта архивов.
+RUN apt-get update && apt-get install -y --no-install-recommends \
     libpng-dev \
     libjpeg-dev \
     libfreetype6-dev \
     libzip-dev \
-    zip \
     unzip \
     git \
-    curl \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" \
+        gd \
+        pdo_mysql \
+        zip \
     && rm -rf /var/lib/apt/lists/*
 
-# Устанавливаем необходимые расширения PHP
-RUN docker-php-ext-configure gd --with-freetype --with-jpeg
-RUN docker-php-ext-install gd pdo pdo_mysql zip
-
-# Устанавливаем рабочую директорию
+# Зависимости устанавливаются по lock-файлу, включая инструменты тестирования.
+COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 WORKDIR /var/www/html
+COPY composer.json composer.lock ./
+RUN composer install \
+    --no-interaction \
+    --prefer-dist \
+    --no-scripts \
+    --no-autoloader
 
-# Устанавливаем Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+# Исходники, автозагрузка и доступные www-data каталоги Laravel и Scribe.
+COPY . .
+RUN mkdir -p \
+        storage/framework/cache/data \
+        storage/framework/sessions \
+        storage/framework/views \
+        storage/logs \
+        storage/app/public \
+        bootstrap/cache \
+        public/docs \
+        .scribe \
+    && composer dump-autoload --optimize \
+    && ln -s /var/www/html/storage/app/public public/storage \
+    && chown -R www-data:www-data \
+        storage \
+        bootstrap/cache \
+        vendor \
+        public/docs \
+        .scribe
 
-# Копируем файлы проекта в контейнер
-COPY . /var/www/html/
-
-# Копируем .env.example в .env, если .env не существует
-RUN if [ ! -f .env ]; then cp .env.example .env; fi
-
-# Обновляем Composer до последней версии
-RUN composer self-update
-
-# Устанавливаем зависимости Composer
-RUN composer install --no-interaction --optimize-autoloader
-
-# Выполняем Laravel-специфичные команды
-RUN php artisan storage:link
-
-# Даем права на storage и bootstrap/cache
-RUN chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
-RUN chown -R www-data:www-data /var/www/html
-
-# Открываем порт для PHP-FPM
-EXPOSE 9000
-
+# Настройки PHP и стандартный запуск PHP-FPM из базового образа.
+COPY php.ini /usr/local/etc/php/conf.d/php-upload.ini
 CMD ["php-fpm"]

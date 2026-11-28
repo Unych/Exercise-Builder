@@ -1,0 +1,11 @@
+**/.env
+**/.env.*
+**/vendor
+**/node_modules
+.git
+backend/.scribe
+backend/storage
+backend/bootstrap/cache
+backend/public/storage
+*.sql
+*.dump

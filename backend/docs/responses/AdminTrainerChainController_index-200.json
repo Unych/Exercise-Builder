@@ -1,0 +1,110 @@
+{
+    "data": [
+        {
+            "id": 6,
+            "name": "Smoke chain 6c673df38d87",
+            "trainers": [
+                16,
+                17,
+                18,
+                19,
+                20
+            ],
+            "recommendation_ids": [
+                [
+                    8
+                ],
+                [
+                    8
+                ],
+                [
+                    8
+                ]
+            ],
+            "grade_range": "1-4 класс",
+            "is_active": true,
+            "created_at": "2026-11-28T09:45:34.000000Z"
+        },
+        {
+            "id": 3,
+            "name": "Подготовка к экзаменам",
+            "trainers": [
+                1,
+                3
+            ],
+            "recommendation_ids": [
+                [
+                    1,
+                    2
+                ],
+                [
+                    3,
+                    4
+                ],
+                [
+                    5,
+                    1
+                ]
+            ],
+            "grade_range": "10-11 класс",
+            "is_active": false,
+            "created_at": "2026-11-28T08:25:59.000000Z"
+        },
+        {
+            "id": 2,
+            "name": "Развитие мышления (расширенный)",
+            "trainers": [
+                2,
+                3
+            ],
+            "recommendation_ids": [
+                [
+                    5,
+                    4
+                ],
+                [
+                    3,
+                    2
+                ],
+                [
+                    1,
+                    5
+                ]
+            ],
+            "grade_range": "5-9 класс",
+            "is_active": true,
+            "created_at": "2026-11-28T08:25:58.000000Z"
+        },
+        {
+            "id": 1,
+            "name": "Логика и внимание (базовый)",
+            "trainers": [
+                1,
+                2
+            ],
+            "recommendation_ids": [
+                [
+                    1,
+                    2
+                ],
+                [
+                    3,
+                    4
+                ],
+                [
+                    5,
+                    1
+                ]
+            ],
+            "grade_range": "1-4 класс",
+            "is_active": true,
+            "created_at": "2026-11-28T08:25:58.000000Z"
+        }
+    ],
+    "pagination": {
+        "page": 1,
+        "per_page": 20,
+        "total": 4,
+        "last_page": 1
+    }
+}

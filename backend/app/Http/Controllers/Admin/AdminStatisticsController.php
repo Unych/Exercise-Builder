@@ -3,57 +3,55 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\AdminTrainerChainStatisticsExportRequest;
-use App\Http\Requests\Admin\AdminTrainerChainStatisticsRequest;
+use App\Http\Requests\Admin\ExportTrainerChainStatisticsRequest;
+use App\Http\Requests\Admin\TrainerChainStatisticsRequest;
 use App\Http\Resources\Admin\AdminTrainerChainStatisticsCollection;
-use App\Services\Admin\AdminTrainerChainStatisticsService;
+use App\Repositories\TrainerChainSessionRepository;
+use App\Services\Admin\TrainerChainStatisticsService;
 use Illuminate\Support\Facades\Log;
-use OpenApi\Attributes as OA;
+use Throwable;
 
 class AdminStatisticsController extends Controller
 {
     public function __construct(
-        private readonly AdminTrainerChainStatisticsService $service
+        private readonly TrainerChainSessionRepository $trainerChainSessionRepository,
+        private readonly TrainerChainStatisticsService $trainerChainStatisticsService,
     ) {}
 
-    #[OA\Get(
-        path: "/api/admin/statistics/trainer-chains",
-        summary: "Get trainer chains statistics",
-        tags: ["Admin Statistics"],
-        security: [["bearerAuth" => []]],
-        parameters: [
-            new OA\Parameter(
-                name: "limit",
-                in: "query",
-                required: false,
-                description: "Pagination limit",
-                schema: new OA\Schema(type: "integer", minimum: 1, maximum: 50)
-            ),
-        ],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: "Trainer chains statistics",
-                content: new OA\JsonContent(
-                    ref: "#/components/schemas/AdminTrainerChainStatisticsCollection"
-                )
-            ),
-            new OA\Response(
-                response: 500,
-                description: "Internal server error"
-            ),
-        ]
-    )]
-    public function trainerChains(AdminTrainerChainStatisticsRequest $request)
+    /**
+     * Get trainer chains statistics
+     *
+     * No date, user or chain filters are applied. API duration is seconds; export duration is minutes.
+     *
+     * @group Admin Statistics
+     *
+     * @authenticated
+     *
+     * @queryParam limit integer Pagination limit Minimum: 1. Maximum: 50. Example: 10
+     * @queryParam page integer Minimum: 1. Example: 1
+     *
+     * @responseField data.student_name ?string Student name, or null when the user was deleted.
+     * @responseField data.chain_name ?string Chain name, or null when the chain was deleted.
+     * @responseField data.grade_range ?string Grade range label, or null.
+     * @responseField data.finished_at ?string Finish date, or null.
+     *
+     * @responseFile 200 docs/responses/AdminStatisticsController_trainerChains-200.json
+     *
+     * @response 500 {"message":"Internal server error"}
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     * @response 422 scenario="Invalid limit (1–50)"
+     */
+    public function trainerChains(TrainerChainStatisticsRequest $request)
     {
         try {
-            $items = $this->service->list($request->limit());
+            $items = $this->trainerChainSessionRepository->paginateStatistics($request->perPage());
 
             return response()->json(
                 new AdminTrainerChainStatisticsCollection($items)
             );
 
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
 
             Log::channel('handler_error')->error(
                 'Admin trainer chain statistics error',
@@ -70,59 +68,28 @@ class AdminStatisticsController extends Controller
         }
     }
 
-    #[OA\Get(
-        path: "/api/admin/statistics/trainer-chains/export",
-        summary: "Export trainer chains statistics",
-        description: "Exports trainer chains statistics as CSV or Excel file depending on the 'format' query parameter.",
-        tags: ["Admin Statistics"],
-        security: [["bearerAuth" => []]],
-        parameters: [
-            new OA\Parameter(
-                name: "format",
-                in: "query",
-                required: true,
-                description: "Export file format",
-                schema: new OA\Schema(
-                    type: "string",
-                    enum: ["csv", "excel"]
-                )
-            ),
-        ],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: "File download (CSV or Excel)",
-                content: [
-                    new OA\MediaType(
-                        mediaType: "text/csv",
-                        schema: new OA\Schema(
-                            type: "string",
-                            format: "binary"
-                        )
-                    ),
-                    new OA\MediaType(
-                        mediaType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        schema: new OA\Schema(
-                            type: "string",
-                            format: "binary"
-                        )
-                    ),
-                ]
-            ),
-            new OA\Response(
-                response: 422,
-                description: "Validation error"
-            ),
-            new OA\Response(
-                response: 500,
-                description: "Internal server error"
-            ),
-        ]
-    )]
-    public function trainerChainsExport(AdminTrainerChainStatisticsExportRequest $request) {
+    /**
+     * Export trainer chains statistics
+     *
+     * No date, user or chain filters are applied. API duration is seconds; export duration is minutes.
+     *
+     * @group Admin Statistics
+     *
+     * @authenticated
+     *
+     * @queryParam format string required Export file format Allowed: csv, excel. Example: csv
+     *
+     * @response 200 <<binary>> CSV or XLSX download
+     * @response 500 {"message":"Internal server error"}
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 422 scenario="Validation error"
+     * @response 403 scenario="Role denied or account blocked/inactive; status field depends on middleware."
+     */
+    public function trainerChainsExport(ExportTrainerChainStatisticsRequest $request)
+    {
         try {
-            return $this->service->export($request->exportFormat());
-        } catch (\Throwable $e) {
+            return $this->trainerChainStatisticsService->export($request->exportFormat());
+        } catch (Throwable $e) {
             Log::channel('handler_error')->error(
                 'Admin trainer chain statistics export error',
                 [
